@@ -83,7 +83,7 @@ const tabs = [
               <span title={row.statusAt.toLocaleString("en-US")}>
                 {row.status === "ready" ? "Written" : STATUS[row.status].label} {ago(row.statusAt.toISOString())}
               </span>
-              <span class="relative z-10"><StatusSelect client:visible id={row.id} status={row.status} /></span>
+              <span class="relative z-10"><StatusSelect client:visible id={row.id} talloId={row.talloId} status={row.status} /></span>
             </div>
           </li>
         ))}

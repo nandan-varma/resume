@@ -65,7 +65,9 @@ export default function ContextMenu({ signedIn }: { signedIn: boolean }) {
         e.preventDefault();
         return;
       }
-      if (e.shiftKey || !matchMedia("(pointer: fine)").matches) {
+      // Touch has no right-click: the "more" buttons ask for this menu themselves.
+      const asked = target.closest("[data-menu-button]") !== null;
+      if (!asked && (e.shiftKey || !matchMedia("(pointer: fine)").matches)) {
         return;
       }
 

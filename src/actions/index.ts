@@ -15,6 +15,7 @@ import {
   defaultPrefs,
   emptyResume,
   hasContent,
+  mergeImport,
   Prefs,
   Resume,
   tidy,
@@ -29,7 +30,7 @@ const requireUser = (locals: App.Locals) => {
   if (!locals.user) {
     throw new ActionError({
       code: "UNAUTHORIZED",
-      message: "Please sign in first.",
+      message: "Sign in first.",
     });
   }
   return locals.user;
@@ -68,15 +69,20 @@ const saveProfile = (
  */
 const readResume = (userId: string, text: string) =>
   withCredit(userId, async () => {
+    let read: Awaited<ReturnType<typeof resumeFromText>>;
     try {
-      return await resumeFromText(text);
+      read = await resumeFromText(text);
     } catch {
       throw new ActionError({
         code: "BAD_REQUEST",
-        message:
-          "We couldn't read that resume. Try again, paste the text instead, or start from scratch.",
+        message: "Couldn't read that resume. Try again or paste the text.",
       });
     }
+    // Saved here, not only in the open editor, so an import finishes even if you leave the page.
+    const existing = Resume.parse((await getProfile(userId))?.resume ?? {});
+    const resume = tidy(mergeImport(existing, read.resume));
+    await saveProfile(userId, { resume });
+    return { resume, notes: read.notes };
   });
 
 const ownedApplication = (userId: string, id: string) =>
@@ -89,8 +95,8 @@ export const server = {
     input: z.object({
       file: z
         .instanceof(File)
-        .refine((f) => f.type === "application/pdf", "Please upload a PDF.")
-        .refine((f) => f.size <= MAX_PDF_BYTES, "That file is over 5 MB."),
+        .refine((f) => f.type === "application/pdf", "Upload a PDF.")
+        .refine((f) => f.size <= MAX_PDF_BYTES, "Over 5 MB."),
     }),
     handler: async ({ file }, { locals }) => {
       const user = requireUser(locals);
@@ -101,7 +107,7 @@ export const server = {
       if (text.trim().length < 50) {
         throw new ActionError({
           code: "BAD_REQUEST",
-          message: "We couldn't read any text in that PDF. Is it a scan?",
+          message: "No text found. Is it a scan?",
         });
       }
       return readResume(user.id, text);
@@ -325,7 +331,7 @@ export const server = {
       if (!row) {
         throw new ActionError({
           code: "NOT_FOUND",
-          message: "We couldn't find that resume.",
+          message: "Resume not found.",
         });
       }
       const job = await fromTallo(() => getJob(row.talloId));
@@ -352,12 +358,16 @@ export const server = {
         if (!written) {
           throw new ActionError({
             code: "BAD_REQUEST",
-            message:
-              "We couldn't write a letter that passed our checks. Please try again.",
+            message: "Couldn't write a valid letter. Try again.",
           });
         }
         return written;
       });
+      // Saved here too, so the letter is there even if you left the page while it was written.
+      await db
+        .update(schema.application)
+        .set({ coverLetter: letter })
+        .where(ownedApplication(user.id, id));
       return { letter };
     },
   }),

@@ -108,7 +108,7 @@ const isActive = (href: string) =>
                 <Settings className="size-4" />
                 <span class="hidden max-w-40 truncate text-xs lg:inline">{user.name || user.email}</span>
               </a>
-              <SignOutButton client:load />
+              <div class="hidden md:block"><SignOutButton client:load /></div>
             </>
           ) : (
             <a href={`/login?next=${encodeURIComponent(path)}`} class={buttonVariants({ size: "sm" })}>Sign in</a>

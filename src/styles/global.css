@@ -707,7 +707,7 @@ html.is-loading #nav-progress {
   outline: 2px solid #17694a;
   outline-offset: 1px;
 }
-.rs-tool-danger:hover,
+.rs-tool.rs-tool-danger:hover,
 .rs-x:hover {
   background: #fbe4e4;
   border-color: #f1c4c0;
@@ -1112,5 +1112,103 @@ html.is-loading #nav-progress {
 @media print {
   .rs-menu {
     display: none !important;
+  }
+}
+
+/* Every destructive control reads as destructive: a quiet red at rest, solid red when pointed at. */
+.rs-tool-danger {
+  color: #b3261e;
+}
+:root[data-theme="dark"] .rs-tool.rs-tool-danger:hover {
+  background: #fbe4e4;
+}
+
+/* Touch: no hover, so controls are always reachable, and every target is big enough to hit. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+summary,
+select,
+label {
+  touch-action: manipulation;
+}
+.rs-more {
+  display: none;
+}
+@media (pointer: coarse) {
+  /* 16px stops iOS zooming the page when a field is focused. */
+  .field,
+  select.field,
+  textarea,
+  input:not([type="checkbox"]):not([type="radio"]) {
+    min-height: 2.75rem;
+    font-size: 16px;
+  }
+  .rs-menu-item {
+    padding-block: 12px;
+    font-size: 1rem;
+  }
+  .rs-menu-foot {
+    display: none;
+  }
+  /* The margin buttons need hover; one "more" button per entry replaces them. */
+  .rs-tools {
+    opacity: 1;
+    pointer-events: auto;
+    flex-direction: row;
+    right: 0;
+    top: -2px;
+  }
+  .rs-tools .rs-tool:not(.rs-more) {
+    display: none;
+  }
+  .rs-tools .rs-more {
+    display: inline-flex;
+    width: calc(40px / var(--sheet-scale, 1));
+    height: calc(40px / var(--sheet-scale, 1));
+    border-radius: calc(10px / var(--sheet-scale, 1));
+  }
+  .rs-tools .rs-more svg {
+    width: calc(20px / var(--sheet-scale, 1));
+    height: calc(20px / var(--sheet-scale, 1));
+  }
+  /* The page-editing buttons stay readable and tappable at any zoom. */
+  .rs-sections,
+  .rs-sections button,
+  .rs-add,
+  .rs-header-add button {
+    font-size: calc(14px / var(--sheet-scale, 1));
+  }
+  .rs-sections button,
+  .rs-add,
+  .rs-header-add button {
+    min-height: calc(36px / var(--sheet-scale, 1));
+    padding-inline: calc(8px / var(--sheet-scale, 1));
+  }
+  .rs-sections svg,
+  .rs-add svg,
+  .rs-header-add svg {
+    width: calc(16px / var(--sheet-scale, 1));
+    height: calc(16px / var(--sheet-scale, 1));
+  }
+  .rs-bx,
+  .rs-x {
+    display: none;
+  }
+  /* "Add another" lives in each entry's menu on touch. */
+  .rs-add {
+    display: none;
+  }
+  .rs-header-add {
+    position: static;
+    justify-content: flex-start;
+    margin-bottom: calc(10px / var(--sheet-scale, 1));
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .resume-sheet li {
+    padding-block: 1px;
   }
 }

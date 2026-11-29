@@ -57,6 +57,8 @@ const level: Record<string, { color: TagColor; label: string }> = {
     company={row.company}
     applyUrl={row.applyUrl}
     status={row.status}
+    talloId={row.talloId}
+    initialTab={Astro.url.searchParams.get("tab") === "letter" ? "letter" : "resume"}
     resume={Resume.parse(row.resume)}
     coverLetter={row.coverLetter}
     master={Resume.parse(profile?.resume ?? {})}
@@ -86,7 +88,7 @@ const level: Record<string, { color: TagColor; label: string }> = {
           <ul class="list-disc pl-5">{match.gaps.map((g) => <li>{g}</li>)}</ul>
         </Callout>
       )}
-      <DeleteResume client:load id={row.id} />
+      <DeleteResume client:load id={row.id} talloId={row.talloId} />
     </div>
   </ApplicationEditor>
 </Layout>

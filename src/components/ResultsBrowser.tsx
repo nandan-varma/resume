@@ -49,10 +49,24 @@ export default function ResultsBrowser(props: Props) {
   );
 }
 
-function Results({ jobs, made, next, capped }: Props) {
+function Results({ jobs, made: initialMade, next, capped }: Props) {
   const [wide, setWide] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const pane = useRef<HTMLDivElement>(null);
+
+  // Which jobs have a resume, kept in the shared cache so a finished generation updates the badges at once.
+  useEffect(() => {
+    queryClient.setQueryData<Record<string, Status>>(["made"], (old) => ({
+      ...old,
+      ...initialMade,
+    }));
+  }, [initialMade]);
+  const { data: made = initialMade } = useQuery<Record<string, Status>>({
+    queryKey: ["made"],
+    queryFn: () => initialMade,
+    initialData: initialMade,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
   const hover = useRef<number>(0);
 
   useEffect(() => {

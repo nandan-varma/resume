@@ -3,9 +3,17 @@ import { navigate } from "astro:transitions/client";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { queryClient } from "@/lib/query";
+import type { Status } from "@/lib/status";
 import { Button } from "./ui/button";
 
-export default function DeleteResume({ id }: { id: string }) {
+export default function DeleteResume({
+  id,
+  talloId,
+}: {
+  id: string;
+  talloId: string;
+}) {
   const [confirming, setConfirming] = useState(false);
 
   const remove = async () => {
@@ -18,6 +26,14 @@ export default function DeleteResume({ id }: { id: string }) {
       toast.error(error.message);
       return;
     }
+    // Every list and panel that showed this resume must stop offering it.
+    queryClient.setQueryData<Record<string, Status>>(["made"], (old) => {
+      const next = { ...old };
+      delete next[talloId];
+      return next;
+    });
+    queryClient.invalidateQueries({ queryKey: ["job"] });
+    queryClient.invalidateQueries({ queryKey: ["resumes"] });
     navigate("/resumes");
   };
 

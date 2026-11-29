@@ -123,13 +123,13 @@ const steps = [
   <h1 class={query.searchable ? "sr-only" : "page-title mb-5"}>Find jobs</h1>
 
   <form id="search" method="get" role="search" class="rounded-xl border bg-card p-2.5 shadow-xs">
-    <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto] lg:items-center">
-      <input name="title" value={value(query.title)} placeholder="Job title" aria-label="Job title or keyword" class="field h-11 text-base" autocomplete="off" />
-      <input name="place" value={value(query.place)} placeholder="Where" aria-label="City or region" class="field h-11 text-base" autocomplete="off" />
+    <div class="grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto] lg:items-center">
+      <input name="title" value={value(query.title)} placeholder="Job title" aria-label="Job title or keyword" class="field col-span-2 h-11 text-base lg:col-span-1" autocomplete="off" />
+      <input name="place" value={value(query.place)} placeholder="Where" aria-label="City or region" class="field col-span-2 h-11 text-base lg:col-span-1" autocomplete="off" />
       <label class="press flex h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 transition-colors hover:bg-accent has-[:checked]:border-primary/60 has-[:checked]:bg-[color-mix(in_srgb,var(--primary)_8%,var(--card))]">
         <input type="checkbox" name="remote" checked={query.remote} class="size-4 accent-primary" /> Remote
       </label>
-      <button type="submit" class={cn(buttonVariants({ size: "lg" }), "h-11 w-full px-5 lg:w-auto")}><Search className="size-4" /> Search</button>
+      <button type="submit" class={cn(buttonVariants({ size: "lg" }), "h-11 w-full px-5 lg:w-auto [@media(pointer:coarse)]:h-12")}><Search className="size-4" /> Search</button>
     </div>
 
     <details class="group mt-2" open={chips.length > 0}>

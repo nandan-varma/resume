@@ -59,7 +59,7 @@ export default function JobDetail({
         )}
       </div>
 
-      <div className="mt-5 flex flex-wrap items-stretch gap-2">
+      <div className="mt-5 flex flex-wrap items-stretch gap-2 max-md:sticky max-md:bottom-[calc(4.25rem+env(safe-area-inset-bottom))] max-md:z-20 max-md:-mx-4 max-md:border-t max-md:bg-background/95 max-md:px-4 max-md:py-3 max-md:backdrop-blur">
         {state === "signed-out" && (
           <a
             href={`/login?next=${here}`}
@@ -83,13 +83,21 @@ export default function JobDetail({
             </a>
             <TailorButton
               talloId={job.id}
+              title={job.title}
+              company={job.company}
               variant="outline"
               label="New version"
               confirm
             />
           </>
         )}
-        {state === "ready" && !resumeId && <TailorButton talloId={job.id} />}
+        {state === "ready" && !resumeId && (
+          <TailorButton
+            talloId={job.id}
+            title={job.title}
+            company={job.company}
+          />
+        )}
         {job.applyUrl && (
           <a
             href={job.applyUrl}

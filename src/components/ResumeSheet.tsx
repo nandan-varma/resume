@@ -6,6 +6,7 @@ import {
   Globe,
   Mail,
   MapPin,
+  MoreHorizontal,
   Phone,
   Plus,
   RotateCcw,
@@ -191,6 +192,27 @@ function Tools({
     );
   return (
     <div className="rs-tools rs-np">
+      <button
+        type="button"
+        aria-label="Actions"
+        title="Actions"
+        data-menu-button
+        className="rs-tool rs-more"
+        onClick={(e) => {
+          // Opens the same menu a right-click does (touch has no right-click).
+          const box = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.dispatchEvent(
+            new MouseEvent("contextmenu", {
+              bubbles: true,
+              cancelable: true,
+              clientX: box.left,
+              clientY: box.bottom + 4,
+            }),
+          );
+        }}
+      >
+        <MoreHorizontal />
+      </button>
       {btn("Move up", onUp, <ChevronUp />)}
       {btn("Move down", onDown, <ChevronDown />)}
       {btn(addLabel ?? "Add", onAdd, <Plus />)}
@@ -312,7 +334,10 @@ export default function ResumeSheet({
    */
   const onContext = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
-    if (target.closest("button, .rs-np")) {
+    if (
+      !target.closest("[data-menu-button]") &&
+      target.closest("button, .rs-np")
+    ) {
       return;
     }
     const bullet = target.closest<HTMLElement>("[data-bullet]");
@@ -378,6 +403,38 @@ export default function ResumeSheet({
       if (items.length > 0) {
         items.push("separator");
       }
+      if (name === "work" || name === "projects") {
+        items.push({
+          label: "Add a bullet",
+          icon: icon(Plus),
+          run: addBullet(name, i),
+        });
+      }
+      const first = {
+        work: "position",
+        projects: "name",
+        education: "school",
+        leadership: "role",
+        skills: "group",
+      }[name];
+      items.push({
+        label: `Add ${label} below`,
+        icon: icon(Plus),
+        run: () =>
+          add("add", `${name}.${i + 1}.${first}`, (r) => {
+            const fresh =
+              blank[
+                {
+                  work: "work",
+                  projects: "project",
+                  education: "education",
+                  leadership: "leadership",
+                  skills: "skill",
+                }[name] as keyof typeof blank
+              ]();
+            (r[name] as unknown[]).splice(i + 1, 0, fresh);
+          }),
+      });
       items.push(
         {
           label: `Move ${label} up`,
@@ -1335,16 +1392,25 @@ function Frame({
       ref={wrap}
       className="sheet-wrap"
       data-zoomed={narrow && zoomed ? "" : undefined}
-      onFocusCapture={() => setZoomed(true)}
+      onFocusCapture={(e) => {
+        // Only editing text zooms; tapping a button must not move it from under the finger.
+        if ((e.target as HTMLElement).closest(".rs-ed")) {
+          setZoomed(true);
+        }
+      }}
       onBlurCapture={(e) => {
         if (!wrap.current?.contains(e.relatedTarget as Node | null)) {
           setZoomed(false);
         }
       }}
-      style={{
-        width: view.width || undefined,
-        height: view.height || undefined,
-      }}
+      style={
+        {
+          width: view.width || undefined,
+          height: view.height || undefined,
+          // Touch controls use this to keep a constant size on screen however far the page is zoomed out.
+          "--sheet-scale": view.scale,
+        } as React.CSSProperties
+      }
     >
       {/* A printed page-mode sheet always gets its own paper size. */}
       {mode === "page" && (

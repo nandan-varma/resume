@@ -15,9 +15,9 @@ export const buttonVariants = cva(
         destructive: "text-destructive hover:bg-destructive/10",
       },
       size: {
-        default: "h-9 px-3",
-        sm: "h-8 px-2.5",
-        lg: "h-10 px-4 text-[0.9375rem]",
+        default: "h-9 px-3 [@media(pointer:coarse)]:h-11",
+        sm: "h-8 px-2.5 [@media(pointer:coarse)]:h-10",
+        lg: "h-10 px-4 text-[0.9375rem] [@media(pointer:coarse)]:h-12",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

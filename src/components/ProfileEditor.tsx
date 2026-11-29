@@ -4,14 +4,17 @@ import {
   Check,
   ClipboardPaste,
   FileUp,
+  Loader2,
   PenLine,
   Plus,
   Sparkles,
   X,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
+import { onGenerated, startImport, useRunning } from "@/lib/generate";
+import { queryClient } from "@/lib/query";
 import {
   completeness,
   mergeImport,
@@ -23,7 +26,6 @@ import ResumeSheet from "./ResumeSheet";
 import { Button } from "./ui/button";
 import { buttonVariants } from "./ui/variants";
 import { useDoc } from "./useDoc";
-import WorkOverlay, { IMPORT_STEPS } from "./WorkOverlay";
 
 type Props = { resume: Resume; prefs: Prefs; welcome: boolean };
 
@@ -52,73 +54,51 @@ const area =
 export default function ProfileEditor({ resume, prefs, welcome }: Props) {
   const master = useDoc(resume, async (r) => {
     const { error } = await actions.saveResume({ resume: r });
+    if (!error) {
+      // Job panels and search ideas depend on what is in the profile.
+      queryClient.invalidateQueries({ queryKey: ["job"] });
+      queryClient.invalidateQueries({ queryKey: ["suggestions"] });
+    }
     return error?.message ?? null;
   });
 
-  const [phase, setPhase] = useState<"welcome" | "reading" | "editing">(
+  const [phase, setPhase] = useState<"welcome" | "editing">(
     welcome ? "welcome" : "editing",
   );
-  const [finished, setFinished] = useState(false);
   const [imported, setImported] = useState(false);
   const [paste, setPaste] = useState(false);
   const [text, setText] = useState("");
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  const takeResult = (data: { resume: Resume; notes: string[] }) => {
-    master.edit("import", (draft) =>
-      Object.assign(draft, mergeImport(draft, data.resume)),
-    );
-    setImported(true);
-    setFinished(true);
-    if (data.notes.length > 0) {
-      toast.info(data.notes.join(" "), { duration: 9000 });
-    }
-  };
+  const importing = useRunning("import");
 
-  const reading = useRef(false);
-  /** Runs an import, once at a time, and always returns to a usable screen on failure. */
-  const importWith = async (
-    run: () => Promise<{
-      data?: { resume: Resume; notes: string[] };
-      error?: { message: string };
-    }>,
-  ) => {
-    if (reading.current) {
-      return;
-    }
-    reading.current = true;
-    setPhase("reading");
-    setFinished(false);
-    try {
-      const { data, error } = await run();
-      if (error || !data) {
-        throw new Error(error?.message);
-      }
-      takeResult(data);
-    } catch (e) {
-      toast.error(
-        e instanceof Error && e.message
-          ? e.message
-          : "Something went wrong. Try again.",
-      );
-      setPhase(welcome ? "welcome" : "editing");
-    } finally {
-      reading.current = false;
-    }
-  };
+  // A finished import is applied as an undoable edit (the server has already saved it).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: subscribe once; `master.edit` is stable
+  useEffect(
+    () =>
+      onGenerated<{ kind: "import"; resume: Resume }>("import", (data) => {
+        master.edit("import", (draft) =>
+          Object.assign(draft, mergeImport(draft, data.resume)),
+        );
+        setImported(true);
+        setPhase("editing");
+      }),
+    [],
+  );
 
   const readFile = (file: File) => {
     if (file.type !== "application/pdf") {
       toast.error("Choose a PDF.");
       return;
     }
-    const form = new FormData();
-    form.set("file", file);
-    return importWith(() => actions.importResume(form));
+    startImport({ file });
   };
 
-  const readText = () => importWith(() => actions.importResumeText({ text }));
+  const readText = () => {
+    startImport({ text });
+    setPaste(false);
+  };
 
   const { doc } = master;
   const progress = completeness(doc);
@@ -156,17 +136,6 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
     />
   );
 
-  if (phase === "reading") {
-    return (
-      <WorkOverlay
-        title="Reading your resume"
-        steps={IMPORT_STEPS}
-        done={finished}
-        onDone={() => setPhase("editing")}
-      />
-    );
-  }
-
   if (phase === "welcome") {
     return (
       <div className="max-w-2xl [animation:rise_0.4s_backwards]">
@@ -174,6 +143,7 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
 
         <button
           type="button"
+          disabled={importing}
           onClick={() => input.current?.click()}
           onDragOver={(e) => {
             e.preventDefault();
@@ -195,22 +165,43 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
               : "hover:border-primary/60 hover:bg-accent/40",
           )}
         >
-          <FileUp className="size-7 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-1 group-hover:text-primary" />
-          <span className="font-display text-2xl font-semibold tracking-[-0.01em]">
-            Drop your resume
-          </span>
-          <span className="text-muted-foreground">PDF, or click to choose</span>
+          {importing ? (
+            <>
+              <Loader2 className="size-7 animate-spin text-primary" />
+              <span className="font-display text-2xl font-semibold tracking-[-0.01em]">
+                Reading your resume
+              </span>
+              <span className="text-muted-foreground">
+                You can keep browsing
+              </span>
+            </>
+          ) : (
+            <>
+              <FileUp className="size-7 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-1 group-hover:text-primary" />
+              <span className="font-display text-2xl font-semibold tracking-[-0.01em]">
+                Drop your resume
+              </span>
+              <span className="text-muted-foreground">
+                PDF, or click to choose
+              </span>
+            </>
+          )}
         </button>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
+            disabled={importing}
             onClick={() => setPaste((p) => !p)}
             aria-expanded={paste}
           >
             <ClipboardPaste /> Paste text
           </Button>
-          <Button variant="ghost" onClick={() => setPhase("editing")}>
+          <Button
+            variant="ghost"
+            disabled={importing}
+            onClick={() => setPhase("editing")}
+          >
             <PenLine /> Start blank
           </Button>
         </div>
@@ -229,7 +220,7 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
               className={cn(area, "min-h-40")}
             />
             <Button
-              disabled={text.trim().length < 50}
+              disabled={text.trim().length < 50 || importing}
               onClick={readText}
               className="w-fit"
             >
@@ -367,7 +358,7 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
                       d.summaries.splice(i, 1),
                     )
                   }
-                  className="absolute top-1.5 right-1.5 rounded p-1 text-muted-foreground opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-accent"
+                  className="absolute top-1.5 right-1.5 rounded p-1 text-muted-foreground opacity-0 transition-colors group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-[var(--callout-red)] hover:text-destructive [@media(pointer:coarse)]:opacity-100"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -404,7 +395,11 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
           <summary className="cursor-pointer text-muted-foreground select-none">
             Replace from PDF
           </summary>
-          <Button variant="outline" onClick={() => input.current?.click()}>
+          <Button
+            variant="outline"
+            disabled={importing}
+            onClick={() => input.current?.click()}
+          >
             <FileUp /> Choose PDF
           </Button>
         </details>

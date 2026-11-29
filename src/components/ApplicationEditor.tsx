@@ -12,6 +12,7 @@ import {
 import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
+import { onGenerated } from "@/lib/generate";
 import { estimateLines, type Pages, type Paper, trimToFit } from "@/lib/layout";
 import type { Resume } from "@/lib/resume";
 import { summarizeChanges } from "@/lib/resume-diff";
@@ -29,6 +30,8 @@ type Props = {
   company: string;
   applyUrl: string;
   status: Status;
+  talloId: string;
+  initialTab: Tab;
   resume: Resume;
   coverLetter: string;
   /** The profile this was written from, so changes can be shown and undone. */
@@ -46,9 +49,12 @@ type Tab = "resume" | "letter";
 
 export default function ApplicationEditor({
   id,
+  role,
   company,
   applyUrl,
   status,
+  talloId,
+  initialTab,
   resume,
   coverLetter,
   master,
@@ -61,7 +67,7 @@ export default function ApplicationEditor({
     const { error } = await actions.saveApplication({ id, ...d });
     return error?.message ?? null;
   });
-  const [tab, setTab] = useState<Tab>("resume");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [spare, setSpare] = useState<number | null>(null);
 
   const editResume: Edit = (key, change) =>
@@ -89,6 +95,23 @@ export default function ApplicationEditor({
       history.replaceState(history.state, "", url);
     }
   }, [isNew]);
+
+  // A letter written in the background arrives here as an undoable edit (the server has saved it).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: subscribe once per page
+  useEffect(
+    () =>
+      onGenerated<{ kind: "letter"; id: string; letter: string }>(
+        "letter",
+        (done) => {
+          if (done.id === id) {
+            app.edit(`letter:${Date.now()}`, (d) => {
+              d.coverLetter = done.letter;
+            });
+          }
+        },
+      ),
+    [id],
+  );
 
   // The PDF takes its file name from the page title.
   useEffect(() => {
@@ -156,7 +179,12 @@ export default function ApplicationEditor({
             <ExternalLink className="size-4" /> Apply
           </a>
         )}
-        <StatusSelect id={id} status={status} variant="field" />
+        <StatusSelect
+          id={id}
+          talloId={talloId}
+          status={status}
+          variant="field"
+        />
       </div>
 
       {/* The document */}
@@ -265,13 +293,8 @@ export default function ApplicationEditor({
               </p>
               <CoverLetterWriter
                 id={id}
+                title={`${role} · ${company}`}
                 hasLetter={false}
-                onLetter={(letter) =>
-                  app.edit(
-                    `letter:${Date.now()}`,
-                    (d) => (d.coverLetter = letter),
-                  )
-                }
               />
             </div>
           ) : (
@@ -279,13 +302,8 @@ export default function ApplicationEditor({
               <div className="mx-auto mb-2 flex max-w-[var(--paper-w)] justify-end print:hidden">
                 <CoverLetterWriter
                   id={id}
+                  title={`${role} · ${company}`}
                   hasLetter
-                  onLetter={(letter) =>
-                    app.edit(
-                      `letter:${Date.now()}`,
-                      (d) => (d.coverLetter = letter),
-                    )
-                  }
                 />
               </div>
               <div

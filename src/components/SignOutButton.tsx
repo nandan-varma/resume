@@ -16,7 +16,6 @@ export default function SignOutButton() {
       title="Sign out"
     >
       <LogOut />
-      <span className="hidden max-md:inline">Sign out</span>
     </Button>
   );
 }
