@@ -34,8 +34,8 @@ const isActive = (href: string) =>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161512" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />
     <title>{title ? `${title} · JobMatch` : "JobMatch"}</title>
     <ClientRouter />
@@ -59,7 +59,7 @@ const isActive = (href: string) =>
 
     <header class="sticky top-0 z-30 border-b bg-background/95 backdrop-blur print:hidden">
       <div class="mx-auto flex h-12 max-w-[96rem] items-center gap-1 px-3 sm:px-6 lg:px-10">
-        <a href="/" class="row-hover mr-2 flex h-8 items-center gap-2 rounded-md px-2 font-semibold">
+        <a href="/" class="row-hover mr-3 flex h-8 items-center gap-2 rounded-md px-2 font-display text-xl font-semibold tracking-[-0.015em]">
           <img src="/brand/icon.svg" alt="" class="size-5 rounded-[4px]" />JobMatch
         </a>
         <nav aria-label="Main" class="hidden items-center gap-0.5 md:flex">

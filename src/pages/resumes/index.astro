@@ -1,6 +1,6 @@
 ---
 import { desc, eq } from "drizzle-orm";
-import { Files, Search, Sparkles } from "lucide-react";
+import { Search } from "lucide-react";
 import AppliedToggle from "@/components/AppliedToggle";
 import CompanyAvatar from "@/components/ui/CompanyAvatar.astro";
 import PageHeader from "@/components/ui/PageHeader.astro";
@@ -22,14 +22,13 @@ const level: Record<string, { color: TagColor; label: string }> = {
 const applied = rows.filter((r) => r.applied).length;
 ---
 <Layout title="My resumes">
-  <PageHeader Icon={Files} title="My resumes" description={rows.length > 0 ? `${rows.length} written${applied > 0 ? `, ${applied} applied` : ""}. Open one to edit it or save it as a PDF.` : "One tailored resume and cover letter for every job you pick."} />
+  <PageHeader title="My resumes" description={rows.length > 0 ? `${rows.length} written${applied > 0 ? `, ${applied} applied` : ""}. Open one to edit it or save it as a PDF.` : "One tailored resume and cover letter for every job you pick."} />
 
   {rows.length === 0 ? (
-    <div class="mx-auto mt-12 flex max-w-sm flex-col items-center gap-3 text-center [animation:rise_0.4s_backwards]">
-      <span class="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground"><Sparkles className="size-6" /></span>
-      <h2 class="text-lg font-semibold">No resumes yet</h2>
-      <p class="text-muted-foreground">Find a job you like and we will write a resume and cover letter for it in under a minute.</p>
-      <a href="/" class={cn(buttonVariants({ size: "lg" }), "mt-1")}><Search className="size-4" /> Find jobs</a>
+    <div class="mt-10 max-w-md [animation:rise_0.4s_backwards]">
+      <h2 class="font-display text-2xl font-semibold tracking-[-0.01em]">No resumes yet</h2>
+      <p class="mt-2 text-base text-muted-foreground">Find a job you like and we will write a resume and cover letter for it in under a minute.</p>
+      <a href="/" class={cn(buttonVariants({ size: "lg" }), "mt-5")}><Search className="size-4" /> Find jobs</a>
     </div>
   ) : (
     <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

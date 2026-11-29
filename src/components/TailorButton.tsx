@@ -79,7 +79,6 @@ export default function TailorButton({
       <Button
         size="lg"
         variant={variant}
-        className="w-full"
         disabled={phase === "working" || phase === "done"}
         onClick={() => (confirm ? setPhase("asking") : run())}
       >

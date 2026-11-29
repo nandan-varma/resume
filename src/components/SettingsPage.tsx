@@ -75,20 +75,17 @@ function Card({
           "border-[color-mix(in_srgb,var(--destructive)_40%,var(--border))]",
       )}
     >
-      <div className="flex items-start gap-3">
-        <span
+      <div className="min-w-0">
+        <h2
           className={cn(
-            "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground",
-            tone === "danger" &&
-              "bg-[var(--callout-red)] text-[var(--destructive)]",
+            "flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.01em]",
+            tone === "danger" && "text-[var(--destructive)]",
           )}
         >
-          <Icon className="size-4" />
-        </span>
-        <div className="min-w-0">
-          <h2 className="font-semibold">{title}</h2>
-          {hint && <p className="text-muted-foreground">{hint}</p>}
-        </div>
+          <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
+          {title}
+        </h2>
+        {hint && <p className="mt-1 text-muted-foreground">{hint}</p>}
       </div>
       <div className="mt-4 grid gap-4">{children}</div>
     </section>

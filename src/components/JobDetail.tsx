@@ -1,4 +1,5 @@
-import { ArrowRight, Check, ExternalLink, Hand, Minus } from "lucide-react";
+import { ArrowRight, Check, ExternalLink, Minus } from "lucide-react";
+import { shortDate } from "@/lib/ago";
 import { cn } from "@/lib/cn";
 import type { JobDetail as Data } from "@/lib/job-detail";
 import TailorButton from "./TailorButton";
@@ -27,7 +28,7 @@ export default function JobDetail({
     job.pay,
     job.employmentType,
     job.department,
-    job.postedAt && `Posted ${job.postedAt}`,
+    job.postedAt && `Posted ${shortDate(job.postedAt)}`,
     job.checked && `Checked ${job.checked}`,
   ].filter(Boolean);
 
@@ -36,7 +37,9 @@ export default function JobDetail({
       <div className="flex items-start gap-3">
         <CompanyAvatar name={job.company} className="mt-1 size-11 text-base" />
         <div className="min-w-0">
-          <H className="page-title">{job.title}</H>
+          <H className={cn("page-title", heading === "h2" && "sm:text-[2rem]")}>
+            {job.title}
+          </H>
           <p className="mt-1 text-base text-muted-foreground">{job.company}</p>
         </div>
       </div>
@@ -54,25 +57,19 @@ export default function JobDetail({
         ))}
       </div>
 
-      <div className="mt-5 grid max-w-md gap-2">
+      <div className="mt-5 flex flex-wrap items-stretch gap-2">
         {state === "signed-out" && (
           <a
             href={`/login?next=${here}`}
-            className={cn(buttonVariants({ size: "lg" }), "w-full")}
+            className={buttonVariants({ size: "lg" })}
           >
             Sign in to make a resume
           </a>
         )}
         {state === "needs-profile" && (
-          <div className="grid gap-2 rounded-lg bg-[var(--callout-yellow)] p-3 text-[var(--tag-yellow-fg)]">
-            <p className="flex items-start gap-2">
-              <Hand className="mt-0.5 size-4 shrink-0" /> First, add your
-              details. It takes about a minute.
-            </p>
-            <a
-              href="/profile"
-              className={cn(buttonVariants({ size: "lg" }), "w-full")}
-            >
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg bg-[var(--callout-yellow)] px-4 py-3 text-[var(--tag-yellow-fg)]">
+            <p>First, add your details. It takes about a minute.</p>
+            <a href="/profile" className={buttonVariants({ size: "lg" })}>
               Set up my profile <ArrowRight />
             </a>
           </div>
@@ -81,7 +78,7 @@ export default function JobDetail({
           <>
             <a
               href={`/resumes/${resumeId}`}
-              className={cn(buttonVariants({ size: "lg" }), "w-full")}
+              className={buttonVariants({ size: "lg" })}
             >
               Open my resume <ArrowRight />
             </a>
@@ -99,7 +96,7 @@ export default function JobDetail({
             href={job.applyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(buttonVariants({ variant: "outline" }), "w-full")}
+            className={buttonVariants({ variant: "outline", size: "lg" })}
           >
             Apply on company site <ExternalLink />
           </a>
@@ -108,21 +105,22 @@ export default function JobDetail({
 
       {skills && skills.total > 0 && (
         <section
-          className="mt-6 max-w-2xl rounded-lg border bg-card p-4"
+          className="mt-6 max-w-2xl rounded-lg border bg-background p-4"
           aria-label="How you line up"
         >
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-semibold">How you line up</h3>
+            <h3 className="font-display text-lg font-semibold">
+              How you line up
+            </h3>
             <span className="text-muted-foreground">
               {skills.covered} of {skills.total} tools it names
             </span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full origin-left rounded-full bg-[var(--tag-green-fg)] [animation:write_0.8s_cubic-bezier(0.2,0.7,0.2,1)_both]"
+              className="h-full origin-left rounded-full bg-primary [animation:write_0.8s_cubic-bezier(0.2,0.7,0.2,1)_both]"
               style={{
                 width: `${(skills.covered / skills.total) * 100}%`,
-                opacity: 0.75,
               }}
             />
           </div>
@@ -175,8 +173,8 @@ export default function JobDetail({
       )}
 
       <h3 className="block-heading">About the job</h3>
-      <div className="max-w-3xl text-[0.9375rem] leading-7 whitespace-pre-wrap">
-        {job.description}
+      <div className="max-w-[68ch] text-[0.9375rem] leading-[1.7] whitespace-pre-wrap">
+        {job.description.replace(/\n{3,}/g, "\n\n")}
       </div>
     </article>
   );

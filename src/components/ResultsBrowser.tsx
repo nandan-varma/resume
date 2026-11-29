@@ -1,6 +1,7 @@
 import { actions } from "astro:actions";
-import { Check, SearchX } from "lucide-react";
+import { Check } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { shortDate } from "@/lib/ago";
 import { cn } from "@/lib/cn";
 import type { JobDetail as Data } from "@/lib/job-detail";
 import JobDetail, { JobDetailSkeleton } from "./JobDetail";
@@ -98,12 +99,11 @@ export default function ResultsBrowser({ jobs, made, next, capped }: Props) {
 
   if (jobs.length === 0) {
     return (
-      <div className="mt-10 flex flex-col items-center gap-2 text-center text-muted-foreground [animation:rise_0.4s_backwards]">
-        <span className="flex size-12 items-center justify-center rounded-full bg-muted">
-          <SearchX className="size-5" />
-        </span>
-        <p className="font-medium text-foreground">No jobs found</p>
-        <p>Try a broader title, remove a filter, or search a nearby city.</p>
+      <div className="mt-12 max-w-md [animation:rise_0.4s_backwards]">
+        <p className="font-display text-xl font-semibold">No jobs found</p>
+        <p className="mt-1 text-muted-foreground">
+          Try a broader title, remove a filter, or search a nearby city.
+        </p>
       </div>
     );
   }
@@ -134,7 +134,7 @@ export default function ResultsBrowser({ jobs, made, next, capped }: Props) {
                   "lift flex gap-3 rounded-lg border bg-card px-3.5 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30",
                   wide &&
                     selected === job.id &&
-                    "border-primary bg-[color-mix(in_srgb,var(--primary)_6%,var(--card))] shadow-[0_0_0_1px_var(--primary)]",
+                    "border-primary/60 bg-[color-mix(in_srgb,var(--primary)_7%,var(--card))]",
                 )}
               >
                 <CompanyAvatar name={job.company} className="mt-0.5" />
@@ -142,7 +142,7 @@ export default function ResultsBrowser({ jobs, made, next, capped }: Props) {
                   <span className="flex items-start justify-between gap-2">
                     <span className="min-w-0 font-medium">{job.title}</span>
                     {made.includes(job.id) && (
-                      <span className="tag tag-blue shrink-0 gap-1">
+                      <span className="tag tag-green shrink-0 gap-1">
                         <Check className="size-3" strokeWidth={3} />
                         Resume
                       </span>
@@ -172,7 +172,9 @@ export default function ResultsBrowser({ jobs, made, next, capped }: Props) {
                       </span>
                     )}
                     {job.postedAt && (
-                      <span className="ml-auto text-xs">{job.postedAt}</span>
+                      <span className="ml-auto text-xs tabular-nums">
+                        {shortDate(job.postedAt)}
+                      </span>
                     )}
                   </span>
                 </span>
@@ -200,7 +202,7 @@ export default function ResultsBrowser({ jobs, made, next, capped }: Props) {
       {wide && (
         <div
           ref={pane}
-          className="sticky top-16 hidden max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-xl border bg-card p-6 lg:block"
+          className="sticky top-16 hidden max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-xl border bg-card px-8 py-7 lg:block"
         >
           {failed ? (
             <div className="grid justify-items-start gap-3 text-muted-foreground">

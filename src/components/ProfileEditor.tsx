@@ -43,7 +43,9 @@ const Panel = ({
   children: React.ReactNode;
 }) => (
   <section className="rounded-xl border bg-card p-4">
-    <h3 className="font-semibold">{title}</h3>
+    <h3 className="font-display text-lg font-semibold tracking-[-0.01em]">
+      {title}
+    </h3>
     {hint && <p className="mt-0.5 mb-3 text-muted-foreground">{hint}</p>}
     {!hint && <div className="mb-3" />}
     {children}
@@ -174,7 +176,7 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
 
   if (phase === "welcome") {
     return (
-      <div className="mx-auto max-w-2xl [animation:rise_0.4s_backwards]">
+      <div className="max-w-2xl [animation:rise_0.4s_backwards]">
         {fileInput}
         <ol
           className="mb-6 flex items-center gap-2 text-xs text-muted-foreground"
@@ -220,22 +222,22 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
             }
           }}
           className={cn(
-            "group flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed bg-card px-6 py-12 text-center transition-all duration-200",
+            "group flex w-full flex-col items-center gap-3 rounded-xl border-2 border-dashed border-input bg-card px-6 py-14 text-center transition-all duration-200",
             dragging
               ? "scale-[1.01] border-primary bg-[color-mix(in_srgb,var(--primary)_6%,var(--card))]"
               : "hover:border-primary/60 hover:bg-accent/40",
           )}
         >
-          <span className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground transition-transform duration-300 group-hover:-translate-y-1 group-hover:text-primary">
-            <FileUp className="size-6" />
+          <FileUp className="size-7 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-1 group-hover:text-primary" />
+          <span className="font-display text-2xl font-semibold tracking-[-0.01em]">
+            Drop your resume here
           </span>
-          <span className="text-lg font-semibold">Drop your resume here</span>
           <span className="text-muted-foreground">
             or click to choose a PDF. We fill everything in for you.
           </span>
         </button>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             onClick={() => setPaste((p) => !p)}
@@ -248,7 +250,7 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
           </Button>
         </div>
 
-        <ul className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
+        <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
           {[
             "We read it once, the file is not kept",
             "We never invent facts",
@@ -312,7 +314,7 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
 
       <aside className="grid content-start gap-4 lg:sticky lg:top-24 lg:self-start">
         {imported && (
-          <div className="relative rounded-xl bg-[var(--callout-blue)] p-4 text-[var(--tag-blue-fg)] [animation:pop_0.4s_backwards]">
+          <div className="relative rounded-xl bg-[var(--callout-green)] p-4 text-[var(--tag-green-fg)] [animation:pop_0.4s_backwards]">
             <button
               type="button"
               aria-label="Dismiss"
@@ -321,7 +323,9 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
             >
               <X className="size-4" />
             </button>
-            <p className="font-semibold">Here is what we found</p>
+            <p className="font-display text-lg font-semibold">
+              Here is what we found
+            </p>
             <p className="mt-1">
               Click any line on the page to fix it. When it looks right, you are
               ready to search.
@@ -405,9 +409,6 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
           href="/settings"
           className="lift group flex items-center gap-3 rounded-xl border bg-card p-4"
         >
-          <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <PenLine className="size-4" />
-          </span>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">Writing style</span>
             <span className="block truncate text-muted-foreground">

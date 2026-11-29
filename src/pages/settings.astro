@@ -1,6 +1,5 @@
 ---
 import { count, eq } from "drizzle-orm";
-import { Settings } from "lucide-react";
 import SettingsPage from "@/components/SettingsPage";
 import PageHeader from "@/components/ui/PageHeader.astro";
 import { db, schema } from "@/db";
@@ -19,7 +18,7 @@ const [{ value: resumes }] = await db
   .where(eq(schema.application.userId, userId));
 ---
 <Layout title="Settings" width="text">
-  <PageHeader Icon={Settings} title="Settings" description="Changes save as you make them." />
+  <PageHeader title="Settings" description="Changes save as you make them." />
   <SettingsPage
     client:load
     prefs={Prefs.parse(profile?.prefs ?? {})}

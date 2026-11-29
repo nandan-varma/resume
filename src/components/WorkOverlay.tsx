@@ -98,7 +98,7 @@ export default function WorkOverlay({
                   animation: done
                     ? undefined
                     : `write 2.6s cubic-bezier(0.5,0,0.2,1) ${i * 0.16}s infinite alternate`,
-                  background: i === 0 ? "#2383e2" : undefined,
+                  background: i === 0 ? "var(--primary)" : undefined,
                 }}
               />
             ),
