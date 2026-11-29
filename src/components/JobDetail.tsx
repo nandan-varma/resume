@@ -30,7 +30,12 @@ export default function JobDetail({
       <div className="flex items-start gap-3">
         <CompanyAvatar name={job.company} className="mt-1 size-11 text-base" />
         <div className="min-w-0">
-          <H className={cn("page-title", heading === "h2" && "sm:text-[2rem]")}>
+          <H
+            className={cn(
+              "page-title",
+              heading === "h2" ? "sm:text-[1.75rem]" : "sm:text-[2rem]",
+            )}
+          >
             {job.title}
           </H>
           <p className="mt-1 text-base text-muted-foreground">{job.company}</p>

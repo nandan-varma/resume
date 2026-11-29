@@ -2,6 +2,8 @@
 import { and, eq, inArray } from "drizzle-orm";
 import {
   ArrowRight,
+  Laptop,
+  MapPin,
   Search,
   SlidersHorizontal,
   TriangleAlert,
@@ -120,42 +122,52 @@ const steps = [
 ];
 ---
 <Layout title="Jobs">
-  <h1 class={query.searchable ? "sr-only" : "page-title mb-5"}>Find jobs</h1>
+  <h1 class="sr-only">Find jobs</h1>
 
-  <form id="search" method="get" role="search" class="rounded-xl border bg-card p-2.5 shadow-xs">
-    <div class="grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto] lg:items-center">
-      <input name="title" value={value(query.title)} placeholder="Job title" aria-label="Job title or keyword" class="field col-span-2 h-11 text-base lg:col-span-1" autocomplete="off" />
-      <input name="place" value={value(query.place)} placeholder="Where" aria-label="City or region" class="field col-span-2 h-11 text-base lg:col-span-1" autocomplete="off" />
-      <label class="press flex h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 transition-colors hover:bg-accent has-[:checked]:border-primary/60 has-[:checked]:bg-[color-mix(in_srgb,var(--primary)_8%,var(--card))]">
-        <input type="checkbox" name="remote" checked={query.remote} class="size-4 accent-primary" /> Remote
+  <form id="search" method="get" role="search" class="relative">
+    <div class="flex flex-col gap-1 rounded-2xl border bg-card p-1.5 shadow-xs transition-shadow focus-within:border-primary/60 focus-within:ring-[3px] focus-within:ring-primary/20 lg:flex-row lg:items-center lg:gap-0 lg:rounded-full">
+      <label class="flex min-w-0 flex-1 items-center gap-2.5 px-3 lg:px-4">
+        <Search className="size-4 shrink-0 text-muted-foreground" />
+        <input name="title" value={value(query.title)} placeholder="Job title" aria-label="Job title or keyword" class="h-11 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground/80" autocomplete="off" />
       </label>
-      <button type="submit" class={cn(buttonVariants({ size: "lg" }), "h-11 w-full px-5 lg:w-auto [@media(pointer:coarse)]:h-12")}><Search className="size-4" /> Search</button>
-    </div>
-
-    <details class="group mt-2" open={chips.length > 0}>
-      <summary class="row-hover inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-muted-foreground select-none">
-        <SlidersHorizontal className="size-3.5" /> Filters
-      </summary>
-      <div class="mt-2 grid gap-3 border-t pt-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label class="grid gap-1 text-xs font-medium text-muted-foreground">Company
-          <input name="company" value={value(query.company)} placeholder="Stripe" class="field" autocomplete="off" list="company-options" data-suggest />
-          <datalist id="company-options"></datalist>
+      <span class="hidden h-6 w-px shrink-0 bg-border lg:block"></span>
+      <label class="flex min-w-0 flex-1 items-center gap-2.5 border-t px-3 lg:border-t-0 lg:px-4">
+        <MapPin className="size-4 shrink-0 text-muted-foreground" />
+        <input name="place" value={value(query.place)} placeholder="City or region" aria-label="City or region" class="h-11 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground/80" autocomplete="off" />
+      </label>
+      <div class="flex items-center gap-1.5 pt-1 lg:pt-0 lg:pl-2">
+        <label class="press flex h-10 cursor-pointer items-center gap-2 rounded-full px-3.5 text-muted-foreground transition-colors select-none hover:bg-accent has-[:checked]:bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] has-[:checked]:font-medium has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40">
+          <input type="checkbox" name="remote" checked={query.remote} class="sr-only" />
+          <Laptop className="size-4" /> Remote
         </label>
-        <label class="grid gap-1 text-xs font-medium text-muted-foreground">Country
-          <input name="country" value={value(query.country)} placeholder="US, CA" maxlength="20" class="field" />
-        </label>
-        <label class="grid gap-1 text-xs font-medium text-muted-foreground">Posted
-          <select name="recent" class="field">
-            {WINDOWS.map((w) => <option value={w.value} selected={String(query.postedWithin ?? "") === w.value}>{w.label}</option>)}
-          </select>
-        </label>
-        <label class="grid gap-1 text-xs font-medium text-muted-foreground">Sort
-          <select name="sort" class="field">
-            {SORTS.map((o) => <option value={o.value} selected={query.sort === o.value}>{o.label}</option>)}
-          </select>
-        </label>
+        <details id="filters" class="group lg:relative">
+          <summary class="press flex h-10 cursor-pointer list-none items-center gap-2 rounded-full px-3.5 text-muted-foreground transition-colors select-none hover:bg-accent group-open:bg-accent group-open:text-foreground [&::-webkit-details-marker]:hidden">
+            <SlidersHorizontal className="size-4" /> Filters
+            {chips.length > 0 && <span class="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">{chips.length}</span>}
+          </summary>
+          <div class="absolute inset-x-0 top-full z-20 mt-2 grid gap-3 rounded-xl border bg-popover p-4 text-popover-foreground shadow-[var(--shadow-pop)] [animation:pop_0.14s_backwards] sm:grid-cols-2 lg:left-auto lg:w-[34rem]">
+            <label class="grid gap-1 text-xs font-medium text-muted-foreground">Company
+              <input name="company" value={value(query.company)} placeholder="Stripe" class="field" autocomplete="off" list="company-options" data-suggest />
+              <datalist id="company-options"></datalist>
+            </label>
+            <label class="grid gap-1 text-xs font-medium text-muted-foreground">Country
+              <input name="country" value={value(query.country)} placeholder="US, CA" maxlength="20" class="field" />
+            </label>
+            <label class="grid gap-1 text-xs font-medium text-muted-foreground">Posted
+              <select name="recent" class="field">
+                {WINDOWS.map((w) => <option value={w.value} selected={String(query.postedWithin ?? "") === w.value}>{w.label}</option>)}
+              </select>
+            </label>
+            <label class="grid gap-1 text-xs font-medium text-muted-foreground">Sort
+              <select name="sort" class="field">
+                {SORTS.map((o) => <option value={o.value} selected={query.sort === o.value}>{o.label}</option>)}
+              </select>
+            </label>
+          </div>
+        </details>
+        <button type="submit" class={cn(buttonVariants({ size: "lg" }), "h-10 flex-1 rounded-full px-5 lg:flex-none [@media(pointer:coarse)]:h-11")}>Search</button>
       </div>
-    </details>
+    </div>
   </form>
 
   {(chips.length > 0 || searchedPlaces.length > 0) && (
@@ -225,6 +237,19 @@ const steps = [
 </Layout>
 
 <script>
+  // The filters panel closes when you click away or press Escape.
+  document.addEventListener("click", (e) => {
+    const box = document.getElementById("filters") as HTMLDetailsElement | null;
+    if (box?.open && !box.contains(e.target as Node)) box.open = false;
+  });
+  document.addEventListener("keydown", (e) => {
+    const box = document.getElementById("filters") as HTMLDetailsElement | null;
+    if (e.key === "Escape" && box?.open) {
+      box.open = false;
+      box.querySelector("summary")?.focus();
+    }
+  });
+
   // The moment a search is sent, show the shape of the answer, so the page never sits blank.
   document.addEventListener("astro:before-preparation", (e) => {
     const to = (e as Event & { to: URL }).to;

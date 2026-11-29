@@ -152,8 +152,8 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
 
   return (
     <div className="grid max-w-3xl gap-4">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h1 className="page-title">Settings</h1>
+      <div className="flex items-center justify-end gap-3">
+        <h1 className="sr-only">Settings</h1>
         <SaveBadge status={doc.status} error={doc.error} retry={doc.retry} />
       </div>
 

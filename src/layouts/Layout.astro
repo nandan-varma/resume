@@ -3,12 +3,12 @@ import "@/styles/global.css";
 // Sonner adds its own styles at runtime, which page transitions throw away; bundle them instead.
 import "sonner/dist/styles.css";
 import { ClientRouter } from "astro:transitions";
-import { FileText, Search, Settings, UserRound } from "lucide-react";
+import { FileText, Search, UserRound } from "lucide-react";
 import CommandPalette from "@/components/CommandPalette";
 import ContextMenu from "@/components/ContextMenu";
-import SignOutButton from "@/components/SignOutButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Toaster } from "@/components/Toaster";
+import UserMenu from "@/components/UserMenu";
 import { buttonVariants } from "@/components/ui/variants";
 import { cn } from "@/lib/cn";
 
@@ -69,51 +69,35 @@ const isActive = (href: string) =>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">Skip to content</a>
 
     <header class="sticky top-0 z-30 border-b bg-background/95 backdrop-blur print:hidden">
-      <div class="mx-auto flex h-12 max-w-[96rem] items-center gap-1 px-3 sm:px-6 lg:px-10">
-        <a href="/" class="row-hover mr-3 flex h-8 items-center gap-2 rounded-md px-2 font-display text-xl font-semibold tracking-[-0.015em]">
+      <div class="mx-auto flex h-14 max-w-[96rem] items-center gap-6 px-4 sm:px-8 lg:px-12">
+        <a href="/" class="flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.015em]">
           <img src="/brand/icon.svg" alt="" class="size-6 rounded-[6px]" />JobMatch
         </a>
-        <nav aria-label="Main" class="hidden items-center gap-0.5 md:flex">
-          {links.map(({ href, label, Icon }) => (
+        <nav aria-label="Main" class="hidden h-full items-stretch gap-1 md:flex">
+          {links.map(({ href, label }) => (
             <a
               href={href}
               aria-current={isActive(href) ? "page" : undefined}
-              class={cn(
-                "row-hover flex h-8 items-center gap-1.5 rounded-md px-2.5 text-muted-foreground",
-                isActive(href) && "bg-accent font-medium text-foreground",
-              )}
-            ><Icon className="size-4" />{label}</a>
+              class="relative flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity aria-[current=page]:after:opacity-100"
+            >{label}</a>
           ))}
         </nav>
-        <div class="ml-auto flex items-center gap-1">
+        <div class="ml-auto flex items-center gap-2">
           <button
             type="button"
             id="palette-open"
-            class="row-hover hidden h-8 items-center gap-2 rounded-md border px-2.5 text-muted-foreground lg:flex"
+            class="press hidden h-9 w-60 items-center gap-2 rounded-full border bg-card px-3.5 text-muted-foreground transition-colors hover:bg-accent md:flex"
             aria-label="Search pages and resumes"
           >
-            <Search className="size-3.5" /> Search <kbd class="rounded border px-1 text-xs">⌘K</kbd>
+            <Search className="size-4" /> <span class="flex-1 text-left">Search</span> <kbd class="rounded border px-1.5 text-xs">⌘K</kbd>
           </button>
-          <ThemeToggle client:load />
           {user ? (
-            <>
-              <a
-                href="/settings"
-                aria-label="Settings"
-                title="Settings"
-                aria-current={path.startsWith("/settings") ? "page" : undefined}
-                class={cn(
-                  "row-hover flex h-8 items-center gap-2 rounded-md px-2 text-muted-foreground",
-                  path.startsWith("/settings") && "bg-accent text-foreground",
-                )}
-              >
-                <Settings className="size-4" />
-                <span class="hidden max-w-40 truncate text-xs lg:inline">{user.name || user.email}</span>
-              </a>
-              <div class="hidden md:block"><SignOutButton client:load /></div>
-            </>
+            <UserMenu client:load name={user.name ?? ""} email={user.email} current={path.startsWith("/settings")} />
           ) : (
-            <a href={`/login?next=${encodeURIComponent(path)}`} class={buttonVariants({ size: "sm" })}>Sign in</a>
+            <>
+              <ThemeToggle client:load />
+              <a href={`/login?next=${encodeURIComponent(path)}`} class={buttonVariants({ size: "sm" })}>Sign in</a>
+            </>
           )}
         </div>
       </div>
