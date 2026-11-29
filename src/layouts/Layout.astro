@@ -37,6 +37,14 @@ const isActive = (href: string) =>
     <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#161512" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/brand/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="JobMatch" />
+    <meta property="og:title" content={title ? `${title} · JobMatch` : "JobMatch"} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL("/brand/og-image.png", Astro.url).href} />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>{title ? `${title} · JobMatch` : "JobMatch"}</title>
     <ClientRouter />
     <script is:inline>
@@ -60,7 +68,7 @@ const isActive = (href: string) =>
     <header class="sticky top-0 z-30 border-b bg-background/95 backdrop-blur print:hidden">
       <div class="mx-auto flex h-12 max-w-[96rem] items-center gap-1 px-3 sm:px-6 lg:px-10">
         <a href="/" class="row-hover mr-3 flex h-8 items-center gap-2 rounded-md px-2 font-display text-xl font-semibold tracking-[-0.015em]">
-          <img src="/brand/icon.svg" alt="" class="size-5 rounded-[4px]" />JobMatch
+          <img src="/brand/icon.svg" alt="" class="size-6 rounded-[6px]" />JobMatch
         </a>
         <nav aria-label="Main" class="hidden items-center gap-0.5 md:flex">
           {links.map(({ href, label, Icon }) => (
