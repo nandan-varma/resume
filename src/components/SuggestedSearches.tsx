@@ -1,52 +1,69 @@
 import { actions } from "astro:actions";
-import { RefreshCw, Sparkles } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import { type Suggestion, suggestionUrl } from "@/lib/suggestions";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import { suggestionsQuery } from "@/lib/queries";
+import { Query, queryClient } from "@/lib/query";
+import { suggestionUrl } from "@/lib/suggestions";
 import { Button } from "./ui/button";
 
+/** Search ideas drawn from your resume. */
 export default function SuggestedSearches() {
-  const [searches, setSearches] = useState<Suggestion[] | null>(null);
-  const [loading, setLoading] = useState(true);
+  return (
+    <Query>
+      <Ideas />
+    </Query>
+  );
+}
 
-  const load = useCallback(async (refresh: boolean) => {
-    setLoading(true);
-    const { data } = await actions.suggestedSearches({ refresh });
-    setSearches(data ?? []);
-    setLoading(false);
-  }, []);
+function Ideas() {
+  const ideas = useQuery(suggestionsQuery);
+  const refresh = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await actions.suggestedSearches({
+        refresh: true,
+      });
+      if (error) {
+        throw new Error(error.message);
+      }
+      return data;
+    },
+    onSuccess: (data) =>
+      queryClient.setQueryData(suggestionsQuery.queryKey, data),
+    onError: (error) => toast.error(error.message),
+  });
 
-  useEffect(() => {
-    load(false);
-  }, [load]);
-
-  if (!(loading || searches?.length)) {
+  const busy = ideas.isFetching || refresh.isPending;
+  const searches = ideas.data ?? [];
+  if (!busy && searches.length === 0) {
     return null;
   }
 
   return (
-    <section aria-label="Suggested for you" className="mt-8">
+    <section aria-label="Suggested searches" className="mt-8">
       <div className="mb-3 flex items-center gap-2">
-        <Sparkles className="size-4 text-muted-foreground" strokeWidth={1.75} />
-        <h2 className="font-semibold">Suggested for you</h2>
+        <h2 className="font-display text-xl font-semibold">Try</h2>
         <Button
           variant="ghost"
           size="sm"
           className="ml-auto"
-          disabled={loading}
-          onClick={() => load(true)}
+          disabled={busy}
+          aria-label="New ideas"
+          title="New ideas"
+          onClick={() => refresh.mutate()}
         >
-          <RefreshCw className={loading ? "animate-spin" : ""} /> Refresh
+          <RefreshCw className={busy ? "animate-spin" : ""} />
         </Button>
       </div>
       <ul
-        className={`grid gap-3 transition-opacity duration-300 sm:grid-cols-2 xl:grid-cols-3 ${loading && searches?.length ? "opacity-50" : ""}`}
-        aria-busy={loading}
+        className={`grid gap-3 transition-opacity duration-300 sm:grid-cols-2 xl:grid-cols-3 ${busy && searches.length ? "opacity-50" : ""}`}
+        aria-busy={busy}
       >
-        {loading && !searches?.length
+        {busy && searches.length === 0
           ? ["a", "b", "c"].map((k) => (
-              <li key={k} className="skeleton h-28 rounded-xl" />
+              <li key={k} className="skeleton h-20 rounded-xl" />
             ))
-          : searches?.map((s, i) => (
+          : searches.map((s, i) => (
               <li
                 key={s.label}
                 className="stagger"
@@ -54,14 +71,18 @@ export default function SuggestedSearches() {
               >
                 <a
                   href={suggestionUrl(s)}
+                  title={s.why}
                   className="lift flex h-full flex-col gap-1 rounded-xl border bg-card p-4 outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30"
                 >
                   <span className="font-medium">{s.label}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {s.titles.join(" · ")}
-                    {s.remote ? " · remote" : ""}
+                  <span className="text-muted-foreground">
+                    {[
+                      ...s.titles.filter(
+                        (t) => t.toLowerCase() !== s.label.toLowerCase(),
+                      ),
+                      ...(s.remote ? ["remote"] : []),
+                    ].join(" · ")}
                   </span>
-                  <span className="mt-1 text-muted-foreground">{s.why}</span>
                 </a>
               </li>
             ))}

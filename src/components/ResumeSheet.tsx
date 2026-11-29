@@ -827,7 +827,6 @@ export default function ResumeSheet({
                   // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id
                   key={i}
                   data-entry={`work.${i}`}
-                  data-changed={changed || undefined}
                 >
                   {itemTools("work", i, {
                     onAdd: addBullet("work", i),
@@ -939,7 +938,6 @@ export default function ResumeSheet({
                   // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id
                   key={i}
                   data-entry={`projects.${i}`}
-                  data-changed={changed || undefined}
                 >
                   {itemTools("projects", i, {
                     onAdd: addBullet("projects", i),
@@ -1264,7 +1262,9 @@ function Frame({
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState({ scale: 1, width: 0, height: 0 });
+  const [fit, setFit] = useState({ scale: 1, host: 0, width: 0, height: 0 });
+  // On a phone the whole page is a small preview; editing zooms it to a readable size.
+  const [zoomed, setZoomed] = useState(false);
 
   useLayoutEffect(() => {
     const el = wrap.current;
@@ -1279,14 +1279,14 @@ function Frame({
     }
     // The frame hugs the paper (no empty white bands), centred in the space it has.
     const resize = () => {
-      const scale = Math.min(
-        Math.max(host.clientWidth / paper.offsetWidth, 0.3),
-        1.15,
-      );
-      setView({
-        scale,
-        width: paper.offsetWidth * scale,
-        height: paper.offsetHeight * scale,
+      setFit({
+        scale: Math.min(
+          Math.max(host.clientWidth / paper.offsetWidth, 0.3),
+          1.15,
+        ),
+        host: host.clientWidth,
+        width: paper.offsetWidth,
+        height: paper.offsetHeight,
       });
     };
     const observer = new ResizeObserver(resize);
@@ -1295,6 +1295,17 @@ function Frame({
     resize();
     return () => observer.disconnect();
   }, []);
+
+  const narrow = fit.host > 0 && fit.host < 640;
+  const scale = narrow && zoomed ? Math.max(fit.scale, 0.8) : fit.scale;
+  const view = {
+    scale,
+    width: Math.min(
+      fit.width * scale,
+      narrow ? fit.host : Number.POSITIVE_INFINITY,
+    ),
+    height: fit.height * scale,
+  };
 
   // Measure after every edit, with the editing aids hidden, as the printed page would be.
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure whenever the resume changes
@@ -1323,6 +1334,13 @@ function Frame({
     <div
       ref={wrap}
       className="sheet-wrap"
+      data-zoomed={narrow && zoomed ? "" : undefined}
+      onFocusCapture={() => setZoomed(true)}
+      onBlurCapture={(e) => {
+        if (!wrap.current?.contains(e.relatedTarget as Node | null)) {
+          setZoomed(false);
+        }
+      }}
       style={{
         width: view.width || undefined,
         height: view.height || undefined,

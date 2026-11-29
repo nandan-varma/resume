@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, FileX } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import JobDetail from "@/components/JobDetail";
 import { buttonVariants } from "@/components/ui/variants";
 import Layout from "@/layouts/Layout.astro";
@@ -20,24 +20,21 @@ if (trouble) {
   Astro.response.status = 404;
 }
 ---
-<Layout title={data?.job.title ?? (trouble ? "Job unavailable" : "Job not found")}>
+<Layout title={data?.job.title ?? (trouble ? "Job unavailable" : "Not found")}>
   {trouble ? (
     <div class="max-w-xl">
-      <span class="mb-3 flex size-10 items-center justify-center rounded-lg border text-muted-foreground"><FileX className="size-5" strokeWidth={1.75} /></span>
-      <h1 class="page-title">We couldn't load this job</h1>
-      <p class="mt-1 mb-5 text-muted-foreground">{trouble}</p>
-      <a href={Astro.url.pathname} class={buttonVariants()}>Try again</a>
+      <h1 class="page-title">Couldn't load this job</h1>
+      <p class="mt-2 mb-5 text-muted-foreground">{trouble}</p>
+      <a href={Astro.url.pathname} class={buttonVariants()}>Retry</a>
     </div>
   ) : !data ? (
     <div class="max-w-xl">
-      <span class="mb-3 flex size-10 items-center justify-center rounded-lg border text-muted-foreground"><FileX className="size-5" strokeWidth={1.75} /></span>
-      <h1 class="page-title">This job is no longer listed</h1>
-      <p class="mt-1 mb-5 text-muted-foreground">It may have been filled or taken down.</p>
+      <h1 class="page-title mb-5">No longer listed</h1>
       <a href="/" class={buttonVariants()}>Back to search</a>
     </div>
   ) : (
     <>
-      <a id="back-to-search" href="/" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3.5" /> Back to results</a>
+      <a id="back-to-search" href="/" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3.5" /> Results</a>
       <div class="mt-3"><JobDetail client:load data={data} /></div>
     </>
   )}

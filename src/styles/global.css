@@ -576,6 +576,9 @@ html.is-loading #nav-progress {
 }
 
 /* ---- Editing the sheet in place. None of this prints. ---- */
+.sheet-wrap[data-zoomed] {
+  overflow-x: auto;
+}
 .sheet-wrap {
   max-width: 100%;
   margin-inline: auto;
@@ -637,15 +640,15 @@ html.is-loading #nav-progress {
 .resume-sheet .rs-item {
   position: relative;
 }
-.resume-sheet article[data-changed]::before {
-  content: "";
-  position: absolute;
-  top: 0.45em;
-  left: -0.3in;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: #17694a;
+/* The project's tags (priority, status, best for) show while you point at or edit it. */
+.resume-sheet article:hover .rs-meta,
+.resume-sheet article:focus-within .rs-meta {
+  opacity: 1;
+}
+@media (hover: none) {
+  .rs-meta {
+    opacity: 1;
+  }
 }
 
 /* Buttons in the page margin */
@@ -808,6 +811,8 @@ html.is-loading #nav-progress {
   font-size: 8pt;
 }
 .rs-meta {
+  opacity: 0;
+  transition: opacity 0.15s;
   display: flex;
   flex-wrap: wrap;
   gap: 2pt 14pt;
@@ -1029,9 +1034,6 @@ html.is-loading #nav-progress {
   .rs-ed:empty::before {
     content: none;
   }
-  .resume-sheet article[data-changed]::before {
-    display: none;
-  }
 }
 
 @media print {
@@ -1051,7 +1053,6 @@ html.is-loading #nav-progress {
   background: var(--popover);
   color: var(--popover-foreground);
   box-shadow: var(--shadow-pop);
-  animation: pop 0.12s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   transform-origin: top left;
   user-select: none;
 }

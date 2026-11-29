@@ -55,9 +55,7 @@ export default function AuthPanel({ next, github, password }: Props) {
       )}
       {password && (
         <form onSubmit={withPassword} className="mt-2 grid gap-3 border-t pt-4">
-          <p className="text-xs text-muted-foreground">
-            Local development sign-in
-          </p>
+          <p className="text-xs text-muted-foreground">Dev sign-in</p>
           <input
             name="email"
             type="email"
@@ -71,7 +69,7 @@ export default function AuthPanel({ next, github, password }: Props) {
             type="password"
             required
             minLength={8}
-            placeholder="Password (8+ characters)"
+            placeholder="Password"
             aria-label="Password"
             className="field"
           />
@@ -81,9 +79,7 @@ export default function AuthPanel({ next, github, password }: Props) {
         </form>
       )}
       {!(github || password) && (
-        <p className="text-sm text-muted-foreground">
-          No sign-in method is configured yet.
-        </p>
+        <p className="text-sm text-muted-foreground">Sign-in is not set up.</p>
       )}
     </div>
   );

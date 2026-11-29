@@ -29,7 +29,7 @@ export default function DeleteResume({ id }: { id: string }) {
       onClick={remove}
       onBlur={() => setConfirming(false)}
     >
-      <Trash2 /> {confirming ? "Click again to delete" : "Delete this resume"}
+      <Trash2 /> {confirming ? "Click again" : "Delete"}
     </Button>
   );
 }

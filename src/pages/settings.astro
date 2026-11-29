@@ -1,7 +1,6 @@
 ---
 import { count, eq } from "drizzle-orm";
 import SettingsPage from "@/components/SettingsPage";
-import PageHeader from "@/components/ui/PageHeader.astro";
 import { db, schema } from "@/db";
 import Layout from "@/layouts/Layout.astro";
 import { creditsToday } from "@/lib/credits";
@@ -18,7 +17,6 @@ const [{ value: resumes }] = await db
   .where(eq(schema.application.userId, userId));
 ---
 <Layout title="Settings" width="text">
-  <PageHeader title="Settings" description="Changes save as you make them." />
   <SettingsPage
     client:load
     prefs={Prefs.parse(profile?.prefs ?? {})}

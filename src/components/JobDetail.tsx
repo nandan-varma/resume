@@ -23,14 +23,7 @@ export default function JobDetail({
   const { job, state, resumeId, skills } = data;
   const H = heading;
   const here = encodeURIComponent(`/jobs/${job.id}`);
-  const facts = [
-    job.location,
-    job.pay,
-    job.employmentType,
-    job.department,
-    job.postedAt && `Posted ${shortDate(job.postedAt)}`,
-    job.checked && `Checked ${job.checked}`,
-  ].filter(Boolean);
+  const facts = [job.location, job.pay, job.employmentType].filter(Boolean);
 
   return (
     <article className="[animation:rise_0.3s_backwards]">
@@ -55,6 +48,15 @@ export default function JobDetail({
             {f}
           </span>
         ))}
+        {job.postedAt && (
+          <span
+            className="flex items-center gap-2"
+            title={job.checked ? `Checked ${job.checked}` : undefined}
+          >
+            <span aria-hidden="true">·</span>
+            {shortDate(job.postedAt)}
+          </span>
+        )}
       </div>
 
       <div className="mt-5 flex flex-wrap items-stretch gap-2">
@@ -63,16 +65,13 @@ export default function JobDetail({
             href={`/login?next=${here}`}
             className={buttonVariants({ size: "lg" })}
           >
-            Sign in to make a resume
+            Sign in
           </a>
         )}
         {state === "needs-profile" && (
-          <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg bg-[var(--callout-yellow)] px-4 py-3 text-[var(--tag-yellow-fg)]">
-            <p>First, add your details. It takes about a minute.</p>
-            <a href="/profile" className={buttonVariants({ size: "lg" })}>
-              Set up my profile <ArrowRight />
-            </a>
-          </div>
+          <a href="/profile" className={buttonVariants({ size: "lg" })}>
+            Add your resume first <ArrowRight />
+          </a>
         )}
         {state === "ready" && resumeId && (
           <>
@@ -80,12 +79,12 @@ export default function JobDetail({
               href={`/resumes/${resumeId}`}
               className={buttonVariants({ size: "lg" })}
             >
-              Open my resume <ArrowRight />
+              Open resume <ArrowRight />
             </a>
             <TailorButton
               talloId={job.id}
               variant="outline"
-              label="Write a fresh version"
+              label="New version"
               confirm
             />
           </>
@@ -98,30 +97,23 @@ export default function JobDetail({
             rel="noopener noreferrer"
             className={buttonVariants({ variant: "outline", size: "lg" })}
           >
-            Apply on company site <ExternalLink />
+            Apply <ExternalLink />
           </a>
         )}
       </div>
 
       {skills && skills.total > 0 && (
-        <section
-          className="mt-6 max-w-2xl rounded-lg border bg-background p-4"
-          aria-label="How you line up"
-        >
+        <section className="mt-6 max-w-2xl" aria-label="Skills match">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-display text-lg font-semibold">
-              How you line up
-            </h3>
-            <span className="text-muted-foreground">
-              {skills.covered} of {skills.total} tools it names
+            <h3 className="font-display text-lg font-semibold">Skills</h3>
+            <span className="text-muted-foreground tabular-nums">
+              {skills.covered}/{skills.total}
             </span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
             <div
               className="h-full origin-left rounded-full bg-primary [animation:write_0.8s_cubic-bezier(0.2,0.7,0.2,1)_both]"
-              style={{
-                width: `${(skills.covered / skills.total) * 100}%`,
-              }}
+              style={{ width: `${(skills.covered / skills.total) * 100}%` }}
             />
           </div>
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -132,29 +124,22 @@ export default function JobDetail({
               </span>
             ))}
             {skills.missing.map((s) => (
-              <span key={s} className="tag tag-yellow gap-1">
+              <span
+                key={s}
+                className="tag tag-yellow gap-1"
+                title="Not on your profile"
+              >
                 <Minus className="size-3" strokeWidth={3} />
                 {s}
               </span>
             ))}
           </div>
-          {skills.missing.length > 0 && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              Yellow tools are named in the posting but not on your profile. If
-              you have used them, add them and your resume will say so.
-            </p>
-          )}
         </section>
-      )}
-      {state === "signed-out" && (
-        <p className="mt-6 max-w-2xl text-muted-foreground">
-          Sign in to see how your skills line up with this job.
-        </p>
       )}
 
       {job.elsewhere.length > 0 && (
         <section className="mt-6 max-w-2xl" aria-label="Other locations">
-          <h3 className="font-semibold">Also open in</h3>
+          <h3 className="font-display text-lg font-semibold">Also in</h3>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {job.elsewhere.map((v) => (
               <li key={v.id}>
@@ -172,9 +157,10 @@ export default function JobDetail({
         </section>
       )}
 
-      <h3 className="block-heading">About the job</h3>
-      <div className="max-w-[68ch] text-[0.9375rem] leading-[1.7] whitespace-pre-wrap">
-        {job.description.replace(/\n{3,}/g, "\n\n")}
+      <div className="mt-8 max-w-[68ch] text-[0.9375rem] leading-[1.7] whitespace-pre-wrap">
+        {job.description
+          .replace(/^\s*description\s*\n/i, "")
+          .replace(/\n{3,}/g, "\n\n")}
       </div>
     </article>
   );
@@ -185,16 +171,30 @@ export function JobDetailSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Loading the job"
+      aria-label="Loading"
       className="grid gap-3"
     >
-      <div className="skeleton h-8 w-3/4" />
-      <div className="skeleton h-5 w-1/3" />
-      <div className="skeleton mt-3 h-10 w-full max-w-md" />
-      <div className="skeleton mt-4 h-24 w-full max-w-2xl" />
-      <div className="skeleton h-4 w-full max-w-3xl" />
-      <div className="skeleton h-4 w-11/12 max-w-3xl" />
-      <div className="skeleton h-4 w-4/5 max-w-3xl" />
+      <div className="flex items-start gap-3">
+        <div className="skeleton size-11 shrink-0 rounded-lg" />
+        <div className="grid flex-1 gap-2">
+          <div className="skeleton h-8 w-3/4" />
+          <div className="skeleton h-5 w-1/4" />
+        </div>
+      </div>
+      <div className="skeleton mt-1 h-4 w-1/2" />
+      <div className="skeleton mt-3 h-11 w-56 rounded-md" />
+      <div className="skeleton mt-6 h-5 w-24" />
+      <div className="skeleton h-1.5 w-full max-w-2xl" />
+      <div className="mt-6 grid gap-2.5">
+        {[100, 96, 100, 88, 94, 70].map((w, i) => (
+          <div
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed decorative list
+            key={i}
+            className="skeleton h-3.5 max-w-[68ch]"
+            style={{ width: `${w}%` }}
+          />
+        ))}
+      </div>
     </div>
   );
 }

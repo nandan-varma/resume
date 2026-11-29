@@ -13,6 +13,7 @@ import {
   Sun,
   UserRound,
 } from "lucide-react";
+import { AnimatePresence, domAnimation, LazyMotion, m } from "motion/react";
 import {
   type ReactNode,
   useCallback,
@@ -34,7 +35,13 @@ const icon = (I: typeof Copy) => <I aria-hidden="true" />;
 const EDITABLE =
   'input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]):not([type=submit]),textarea,[contenteditable]:not([contenteditable="false"])';
 
-type Open = { x: number; y: number; items: MenuItem[]; footer?: ReactNode };
+type Open = {
+  id: number;
+  x: number;
+  y: number;
+  items: MenuItem[];
+  footer?: ReactNode;
+};
 
 /**
  * One right-click menu for the whole app, in place of the browser's. It offers
@@ -194,11 +201,11 @@ export default function ContextMenu({ signedIn }: { signedIn: boolean }) {
       if (own.length === 0 && !field && !link && text === "") {
         const dark = document.documentElement.dataset.theme === "dark";
         groups.push([
-          { label: "Find jobs", icon: icon(Search), run: () => navigate("/") },
+          { label: "Jobs", icon: icon(Search), run: () => navigate("/") },
           ...(signedIn
             ? ([
                 {
-                  label: "My resumes",
+                  label: "Resumes",
                   icon: icon(FileText),
                   run: () => navigate("/resumes"),
                 },
@@ -220,7 +227,7 @@ export default function ContextMenu({ signedIn }: { signedIn: boolean }) {
             run: () => applyTheme(dark ? "light" : "dark"),
           },
           {
-            label: "Jump to…",
+            label: "Search",
             icon: icon(Search),
             shortcut: key("K"),
             run: () => {
@@ -238,20 +245,24 @@ export default function ContextMenu({ signedIn }: { signedIn: boolean }) {
       }
       e.preventDefault();
       setMenu({
+        id: Date.now(),
         x: e.clientX,
         y: e.clientY,
         items,
-        footer: field ? "Shift + right-click for spelling help" : undefined,
+        footer: field ? "Shift + right-click: spelling" : undefined,
       });
     };
     document.addEventListener("contextmenu", onContext);
     return () => document.removeEventListener("contextmenu", onContext);
   }, [signedIn]);
 
-  if (!menu) {
-    return null;
-  }
-  return <Menu {...menu} onClose={close} />;
+  return (
+    <LazyMotion features={domAnimation}>
+      <AnimatePresence>
+        {menu && <Menu key={menu.id} {...menu} onClose={close} />}
+      </AnimatePresence>
+    </LazyMotion>
+  );
 }
 
 function Menu({
@@ -326,9 +337,13 @@ function Menu({
   };
 
   return createPortal(
-    <div
+    <m.div
       ref={root}
       role="menu"
+      initial={{ opacity: 0, scale: 0.96 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.08 } }}
+      transition={{ duration: 0.12, ease: [0.2, 0.7, 0.2, 1] }}
       aria-label="Actions"
       onKeyDown={onKeyDown}
       className="rs-menu"
@@ -365,7 +380,7 @@ function Menu({
         ),
       )}
       {footer && <p className="rs-menu-foot">{footer}</p>}
-    </div>,
+    </m.div>,
     document.body,
   );
 }

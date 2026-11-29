@@ -28,7 +28,6 @@ const counts = Object.fromEntries(
   STATUSES.map((s) => [s, rows.filter((r) => r.status === s).length]),
 ) as Record<(typeof STATUSES)[number], number>;
 const shown = filter ? rows.filter((r) => r.status === filter) : rows;
-const active = counts.applied + counts.interview + counts.offer;
 const tabs = [
   { key: null, label: "All", count: rows.length, href: "/resumes" },
   ...STATUSES.filter((s) => counts[s] > 0).map((s) => ({
@@ -39,24 +38,18 @@ const tabs = [
   })),
 ];
 ---
-<Layout title="My resumes">
-  <PageHeader
-    title="My resumes"
-    description={rows.length > 0
-      ? `${rows.length} written${active > 0 ? `, ${active} in progress` : ""}. Open one to edit it or save it as a PDF.`
-      : "One tailored resume and cover letter for every job you pick."}
-  />
+<Layout title="Resumes">
+  <PageHeader title="Resumes" />
 
   {rows.length === 0 ? (
     <div class="mt-10 max-w-md [animation:rise_0.4s_backwards]">
-      <h2 class="font-display text-2xl font-semibold tracking-[-0.01em]">No resumes yet</h2>
-      <p class="mt-2 text-base text-muted-foreground">Find a job you like and we will write a resume and cover letter for it in under a minute.</p>
+      <p class="font-display text-2xl font-semibold tracking-[-0.01em]">No resumes yet</p>
       <a href="/" class={cn(buttonVariants({ size: "lg" }), "mt-5")}><Search className="size-4" /> Find jobs</a>
     </div>
   ) : (
     <>
       {tabs.length > 2 && (
-        <nav aria-label="Filter by status" class="-mx-1 mb-4 flex flex-wrap gap-1">
+        <nav aria-label="Status" class="-mx-1 mb-4 flex flex-wrap gap-1">
           {tabs.map((t) => (
             <a
               href={t.href}

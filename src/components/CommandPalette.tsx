@@ -1,8 +1,10 @@
-import { actions } from "astro:actions";
 import { navigate } from "astro:transitions/client";
+import { useQuery } from "@tanstack/react-query";
 import { FileText, Search, Settings, UserRound } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { resumesQuery } from "@/lib/queries";
+import { Query } from "@/lib/query";
 
 type Item = {
   href: string;
@@ -12,19 +14,33 @@ type Item = {
 };
 
 const PAGES: Item[] = [
-  { href: "/", label: "Find jobs", kind: "page" },
-  { href: "/resumes", label: "My resumes", kind: "page" },
+  { href: "/", label: "Jobs", kind: "page" },
+  { href: "/resumes", label: "Resumes", kind: "page" },
   { href: "/profile", label: "Profile", kind: "page" },
   { href: "/settings", label: "Settings", kind: "page" },
 ];
 
 /** ⌘K (or Ctrl+K): jump to a page or to one of your resumes. */
-export default function CommandPalette({ signedIn }: { signedIn: boolean }) {
+export default function CommandPalette(props: { signedIn: boolean }) {
+  return (
+    <Query>
+      <Palette {...props} />
+    </Query>
+  );
+}
+
+function Palette({ signedIn }: { signedIn: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
-  const [resumes, setResumes] = useState<Item[]>([]);
+  const list = useQuery({ ...resumesQuery, enabled: open && signedIn });
+  const resumes: Item[] = (list.data ?? []).map((r) => ({
+    href: `/resumes/${r.id}`,
+    label: r.role,
+    hint: r.company,
+    kind: "resume" as const,
+  }));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -51,22 +67,10 @@ export default function CommandPalette({ signedIn }: { signedIn: boolean }) {
       el.showModal();
       setQuery("");
       setCursor(0);
-      if (signedIn) {
-        actions.listResumes().then(({ data }) =>
-          setResumes(
-            (data ?? []).map((r) => ({
-              href: `/resumes/${r.id}`,
-              label: r.role,
-              hint: r.company,
-              kind: "resume" as const,
-            })),
-          ),
-        );
-      }
     } else if (!open && el.open) {
       el.close();
     }
-  }, [open, signedIn]);
+  }, [open]);
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -88,7 +92,7 @@ export default function CommandPalette({ signedIn }: { signedIn: boolean }) {
       ref={dialog}
       onClose={() => setOpen(false)}
       onClick={(e) => e.target === dialog.current && setOpen(false)}
-      aria-label="Quick jump"
+      aria-label="Search pages and resumes"
       className="m-auto mt-[12vh] w-[min(34rem,calc(100vw-2rem))] rounded-xl border bg-popover p-0 text-popover-foreground shadow-[var(--shadow-pop)] backdrop:bg-black/30"
     >
       <div className="flex items-center gap-2 border-b px-3">
@@ -111,8 +115,8 @@ export default function CommandPalette({ signedIn }: { signedIn: boolean }) {
               go(items[cursor]);
             }
           }}
-          placeholder="Go to a page or a resume…"
-          aria-label="Go to"
+          placeholder="Search"
+          aria-label="Search pages and resumes"
           className="h-11 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
         />
         <kbd className="rounded border px-1.5 text-xs text-muted-foreground">
@@ -122,7 +126,7 @@ export default function CommandPalette({ signedIn }: { signedIn: boolean }) {
       <ul className="max-h-72 overflow-y-auto p-1.5">
         {items.length === 0 && (
           <li className="px-2.5 py-6 text-center text-muted-foreground">
-            Nothing matches.
+            No results
           </li>
         )}
         {items.map((item, i) => (

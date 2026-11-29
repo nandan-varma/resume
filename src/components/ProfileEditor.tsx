@@ -27,12 +27,6 @@ import WorkOverlay, { IMPORT_STEPS } from "./WorkOverlay";
 
 type Props = { resume: Resume; prefs: Prefs; welcome: boolean };
 
-const TONE_LABEL = {
-  plain: "Plain",
-  confident: "Confident",
-  warm: "Warm",
-} as const;
-
 const Panel = ({
   title,
   hint,
@@ -106,7 +100,7 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
       toast.error(
         e instanceof Error && e.message
           ? e.message
-          : "Something went wrong. Please try again.",
+          : "Something went wrong. Try again.",
       );
       setPhase(welcome ? "welcome" : "editing");
     } finally {
@@ -116,7 +110,7 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
 
   const readFile = (file: File) => {
     if (file.type !== "application/pdf") {
-      toast.error("Please choose a PDF file.");
+      toast.error("Choose a PDF.");
       return;
     }
     const form = new FormData();
@@ -166,7 +160,6 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
     return (
       <WorkOverlay
         title="Reading your resume"
-        hint="We read it once to fill things in. The file itself is never kept."
         steps={IMPORT_STEPS}
         done={finished}
         onDone={() => setPhase("editing")}
@@ -178,32 +171,6 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
     return (
       <div className="max-w-2xl [animation:rise_0.4s_backwards]">
         {fileInput}
-        <ol
-          className="mb-6 flex items-center gap-2 text-xs text-muted-foreground"
-          aria-label="Steps"
-        >
-          {["Add your details", "Find a job", "Get your resume"].map((s, i) => (
-            <li
-              key={s}
-              className={cn(
-                "flex items-center gap-2",
-                i === 0 && "font-medium text-foreground",
-              )}
-            >
-              <span
-                className={cn(
-                  "flex size-5 items-center justify-center rounded-full border text-[0.6875rem]",
-                  i === 0 &&
-                    "border-primary bg-primary text-primary-foreground",
-                )}
-              >
-                {i + 1}
-              </span>
-              {s}
-              {i < 2 && <span className="h-px w-6 bg-border" />}
-            </li>
-          ))}
-        </ol>
 
         <button
           type="button"
@@ -230,11 +197,9 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
         >
           <FileUp className="size-7 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-1 group-hover:text-primary" />
           <span className="font-display text-2xl font-semibold tracking-[-0.01em]">
-            Drop your resume here
+            Drop your resume
           </span>
-          <span className="text-muted-foreground">
-            or click to choose a PDF. We fill everything in for you.
-          </span>
+          <span className="text-muted-foreground">PDF, or click to choose</span>
         </button>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -243,35 +208,23 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
             onClick={() => setPaste((p) => !p)}
             aria-expanded={paste}
           >
-            <ClipboardPaste /> Paste text instead
+            <ClipboardPaste /> Paste text
           </Button>
           <Button variant="ghost" onClick={() => setPhase("editing")}>
-            <PenLine /> Start from scratch
+            <PenLine /> Start blank
           </Button>
         </div>
 
-        <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
-          {[
-            "We read it once, the file is not kept",
-            "We never invent facts",
-            "You can edit every line",
-          ].map((t) => (
-            <li key={t} className="flex items-center gap-1.5">
-              <Check
-                className="size-3.5 text-[var(--tag-green-fg)]"
-                strokeWidth={3}
-              />{" "}
-              {t}
-            </li>
-          ))}
-        </ul>
+        <p className="mt-6 text-xs text-muted-foreground">
+          We read it once and never keep the file.
+        </p>
 
         {paste && (
           <div className="mt-4 grid gap-2 [animation:rise_0.25s_backwards]">
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Paste your resume or LinkedIn profile text here"
+              placeholder="Paste your resume or LinkedIn text"
               aria-label="Resume text"
               className={cn(area, "min-h-40")}
             />
@@ -280,7 +233,7 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
               onClick={readText}
               className="w-fit"
             >
-              <Sparkles /> Fill it in for me
+              <Sparkles /> Fill it in
             </Button>
           </div>
         )}
@@ -300,9 +253,6 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
             error={master.error}
             retry={master.retry}
           />
-          <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">
-            Click any text to edit it
-          </span>
         </div>
         <ResumeSheet
           resume={doc}
@@ -323,17 +273,12 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
             >
               <X className="size-4" />
             </button>
-            <p className="font-display text-lg font-semibold">
-              Here is what we found
-            </p>
-            <p className="mt-1">
-              Click any line on the page to fix it. When it looks right, you are
-              ready to search.
-            </p>
+            <p className="font-display text-lg font-semibold">Check it over</p>
+            <p className="mt-1">Click any line to fix it.</p>
           </div>
         )}
 
-        <Panel title="Your profile">
+        <Panel title="Progress">
           <div className="mb-3 flex items-center gap-3">
             <div
               className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
@@ -351,46 +296,35 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
               {done}/{progress.steps.length}
             </span>
           </div>
-          <ul className="grid gap-1">
-            {progress.steps.map((s) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  disabled={s.done}
-                  onClick={() => jumpTo(s.id)}
-                  className={cn(
-                    "flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors",
-                    !s.done && "hover:bg-accent",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "flex size-5 items-center justify-center rounded-full border transition-colors duration-300",
-                      s.done &&
-                        "border-transparent bg-primary text-primary-foreground",
-                    )}
-                  >
-                    {s.done ? (
-                      <Check
-                        className="size-3 [animation:pop_0.3s_backwards]"
-                        strokeWidth={3}
-                      />
-                    ) : (
-                      <Plus className="size-3 text-muted-foreground" />
-                    )}
-                  </span>
-                  <span
-                    className={cn(
-                      s.done &&
-                        "text-muted-foreground line-through decoration-muted-foreground/40",
-                    )}
-                  >
-                    {s.label}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {done === progress.steps.length ? (
+            <p className="flex items-center gap-2 text-muted-foreground [animation:fade_0.3s_backwards]">
+              <Check
+                className="size-4 text-primary"
+                strokeWidth={3}
+                aria-hidden="true"
+              />
+              Complete
+            </p>
+          ) : (
+            <ul className="grid gap-1">
+              {progress.steps
+                .filter((s) => !s.done)
+                .map((s) => (
+                  <li key={s.id} className="[animation:fade_0.3s_backwards]">
+                    <button
+                      type="button"
+                      onClick={() => jumpTo(s.id)}
+                      className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors hover:bg-accent"
+                    >
+                      <span className="flex size-5 items-center justify-center rounded-full border">
+                        <Plus className="size-3 text-muted-foreground" />
+                      </span>
+                      {s.label}
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          )}
           <a
             href="/"
             className={cn(
@@ -405,24 +339,7 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
           </a>
         </Panel>
 
-        <a
-          href="/settings"
-          className="lift group flex items-center gap-3 rounded-xl border bg-card p-4"
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">Writing style</span>
-            <span className="block truncate text-muted-foreground">
-              {TONE_LABEL[prefs.tone]}
-              {prefs.rules ? " · your own rules" : ""} · change in Settings
-            </span>
-          </span>
-          <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-        </a>
-
-        <Panel
-          title="Summary options"
-          hint="A few versions for different kinds of jobs. We pick the closest and tweak a word or two."
-        >
+        <Panel title="Summaries">
           <div className="grid gap-2">
             {doc.summaries.map((s, i) => (
               <div
@@ -438,7 +355,8 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
                       (d) => (d.summaries[i] = e.target.value),
                     )
                   }
-                  aria-label={`Summary version ${i + 1}`}
+                  aria-label={`Summary ${i + 1}`}
+                  placeholder="Two or three lines about you"
                   className={cn(area, "pr-8")}
                 />
                 <button
@@ -465,34 +383,29 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
                 )
               }
             >
-              <Plus /> Add a version
+              <Plus /> Add summary
             </Button>
           </div>
         </Panel>
 
-        <Panel
-          title="Private notes"
-          hint="Never printed. Work authorization, deal-breakers, anything the writer should know."
-        >
+        <Panel title="Private notes">
           <textarea
             value={doc.notes}
             onChange={(e) =>
               master.edit("notes", (d) => (d.notes = e.target.value))
             }
             aria-label="Private notes"
+            placeholder="Work authorization, deal-breakers…"
             className={area}
           />
         </Panel>
 
         <details className="group rounded-xl border bg-card px-4 py-3">
           <summary className="cursor-pointer text-muted-foreground select-none">
-            Replace with a different resume
+            Replace from PDF
           </summary>
-          <p className="mt-2 mb-3 text-muted-foreground">
-            This fills in the page again. You can undo it right after.
-          </p>
           <Button variant="outline" onClick={() => input.current?.click()}>
-            <FileUp /> Upload a PDF
+            <FileUp /> Choose PDF
           </Button>
         </details>
       </aside>

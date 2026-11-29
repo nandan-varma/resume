@@ -13,15 +13,15 @@ import { cn } from "@/lib/cn";
 type Props = { title?: string; description?: string; width?: "wide" | "text" };
 const {
   title,
-  description = "Find a job, then get a resume and cover letter written for it.",
+  description = "Find a job. Get a resume and cover letter written for it.",
   width = "wide",
 } = Astro.props;
 
 const { user } = Astro.locals;
 const path = Astro.url.pathname;
 const links = [
-  { href: "/", label: "Find jobs", Icon: Search },
-  { href: "/resumes", label: "My resumes", Icon: FileText },
+  { href: "/", label: "Jobs", Icon: Search },
+  { href: "/resumes", label: "Resumes", Icon: FileText },
   { href: "/profile", label: "Profile", Icon: UserRound },
 ];
 const isActive = (href: string) =>
@@ -88,9 +88,9 @@ const isActive = (href: string) =>
             type="button"
             id="palette-open"
             class="row-hover hidden h-8 items-center gap-2 rounded-md border px-2.5 text-muted-foreground lg:flex"
-            aria-label="Quick jump"
+            aria-label="Search pages and resumes"
           >
-            <Search className="size-3.5" /> Jump to… <kbd class="rounded border px-1 text-xs">⌘K</kbd>
+            <Search className="size-3.5" /> Search <kbd class="rounded border px-1 text-xs">⌘K</kbd>
           </button>
           <ThemeToggle client:load />
           {user ? (
@@ -127,7 +127,6 @@ const isActive = (href: string) =>
       <div class="page-in"><slot /></div>
     </main>
 
-    <!-- Phones: the same three places, one thumb away. -->
     <nav aria-label="Main" class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden">
       {links.map(({ href, label, Icon }) => (
         <a

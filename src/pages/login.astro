@@ -14,10 +14,7 @@ if (Astro.locals.user) {
 ---
 <Layout title="Sign in" width="text">
   <div class="mx-auto mt-6 max-w-sm sm:mt-16">
-    <h1 class="page-title">Welcome to JobMatch</h1>
-    <p class="mt-2 mb-8 text-base text-muted-foreground">
-      Sign in to save your details and make resumes. There is no password to remember.
-    </p>
+    <h1 class="page-title mb-6">Sign in</h1>
     <AuthPanel client:load next={next} {...enabledProviders} />
   </div>
 </Layout>

@@ -3,6 +3,7 @@ import { navigate } from "astro:transitions/client";
 import { Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { queryClient } from "@/lib/query";
 import { Button } from "./ui/button";
 import { DISCARD_EVENT } from "./useDoc";
 import WorkOverlay, { TAILOR_STEPS } from "./WorkOverlay";
@@ -17,7 +18,7 @@ type Props = {
 
 export default function TailorButton({
   talloId,
-  label = "Make my resume",
+  label = "Make resume",
   variant = "default",
   confirm = false,
 }: Props) {
@@ -47,13 +48,15 @@ export default function TailorButton({
       } catch {
         // Private mode: the notes are just not shown.
       }
+      // The job panel must now offer "Open resume".
+      queryClient.invalidateQueries({ queryKey: ["job"] });
       setTarget(`/resumes/${data.id}?new=1`);
       setPhase("done");
     } catch (e) {
       toast.error(
         e instanceof Error && e.message
           ? e.message
-          : "Something went wrong. Please try again.",
+          : "Something went wrong. Try again.",
       );
       setPhase("idle");
       busy.current = false;
@@ -63,11 +66,11 @@ export default function TailorButton({
   if (phase === "asking") {
     return (
       <div className="grid gap-2 rounded-lg border bg-callout p-3 [animation:pop_0.2s_backwards]">
-        <p>This replaces your saved resume and any edits you made.</p>
+        <p>Replace your resume and edits?</p>
         <div className="flex gap-2">
-          <Button onClick={run}>Yes, write a new one</Button>
+          <Button onClick={run}>Replace</Button>
           <Button variant="ghost" onClick={() => setPhase("idle")}>
-            Keep mine
+            Keep
           </Button>
         </div>
       </div>
@@ -87,7 +90,6 @@ export default function TailorButton({
       {(phase === "working" || phase === "done") && (
         <WorkOverlay
           title="Writing your resume"
-          hint="This usually takes 30 to 60 seconds. You can't break anything: your profile stays as it is."
           steps={TAILOR_STEPS}
           done={phase === "done"}
           onDone={() => target && navigate(target)}

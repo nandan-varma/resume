@@ -7,8 +7,6 @@ import {
   LogOut,
   Palette,
   PenLine,
-  ShieldAlert,
-  Sparkles,
   Trash2,
   UserRound,
 } from "lucide-react";
@@ -57,13 +55,11 @@ const RULE_IDEAS = [
 function Card({
   Icon,
   title,
-  hint,
   children,
   tone,
 }: {
   Icon: typeof Palette;
   title: string;
-  hint?: string;
   children: ReactNode;
   tone?: "danger";
 }) {
@@ -75,18 +71,15 @@ function Card({
           "border-[color-mix(in_srgb,var(--destructive)_40%,var(--border))]",
       )}
     >
-      <div className="min-w-0">
-        <h2
-          className={cn(
-            "flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.01em]",
-            tone === "danger" && "text-[var(--destructive)]",
-          )}
-        >
-          <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
-          {title}
-        </h2>
-        {hint && <p className="mt-1 text-muted-foreground">{hint}</p>}
-      </div>
+      <h2
+        className={cn(
+          "flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.01em]",
+          tone === "danger" && "text-[var(--destructive)]",
+        )}
+      >
+        <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
+        {title}
+      </h2>
       <div className="mt-4 grid gap-4">{children}</div>
     </section>
   );
@@ -108,7 +101,12 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
   const [typed, setTyped] = useState("");
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => setTheme(savedTheme()), []);
+  const [mod, setMod] = useState("Ctrl");
+
+  useEffect(() => {
+    setTheme(savedTheme());
+    setMod(/Mac/.test(navigator.userAgent) ? "⌘" : "Ctrl");
+  }, []);
 
   const pickTheme = (choice: ThemeChoice) => {
     setTheme(choice);
@@ -118,9 +116,7 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
   const download = async () => {
     const { data, error } = await actions.exportData();
     if (error || !data) {
-      toast.error(
-        error?.message ?? "Could not prepare your data. Please try again.",
-      );
+      toast.error(error?.message ?? "Could not prepare your data.");
       return;
     }
     const url = URL.createObjectURL(
@@ -131,7 +127,7 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
     link.download = `jobmatch-data-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
-    toast.success("Your data was downloaded.");
+    toast.success("Downloaded");
   };
 
   const remove = async () => {
@@ -156,35 +152,28 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
 
   return (
     <div className="grid max-w-3xl gap-4">
-      <div className="flex h-8 items-center justify-end">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h1 className="page-title">Settings</h1>
         <SaveBadge status={doc.status} error={doc.error} retry={doc.retry} />
       </div>
 
-      <Card
-        Icon={Palette}
-        title="Appearance"
-        hint="How the app looks on this device."
-      >
+      <Card Icon={Palette} title="Appearance">
         <Segmented<ThemeChoice>
           legend="Theme"
           name="theme"
           value={theme}
           onChange={pickTheme}
           options={[
-            { value: "system", label: "Match my device" },
+            { value: "system", label: "Auto" },
             { value: "light", label: "Light" },
             { value: "dark", label: "Dark" },
           ]}
         />
       </Card>
 
-      <Card
-        Icon={FileText}
-        title="Paper and length"
-        hint="Used for the page you edit, the page-fit meter, the AI's budget and the PDF."
-      >
+      <Card Icon={FileText} title="Page">
         <Segmented<Prefs["paper"]>
-          legend="Paper size"
+          legend="Paper"
           name="paper"
           value={doc.doc.paper}
           onChange={(paper) => doc.edit("paper", (d) => (d.paper = paper))}
@@ -207,25 +196,13 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
             })
           }
           options={[
-            { value: "1", label: "One page", hint: "Best for early careers" },
-            {
-              value: "2",
-              label: "Up to two pages",
-              hint: "For 10+ years of experience",
-            },
+            { value: "1", label: "1 page", hint: "Early career" },
+            { value: "2", label: "2 pages", hint: "10+ years" },
           ]}
         />
-        <p className="text-muted-foreground">
-          Resumes you already made are laid out again. Check the page meter on
-          each one.
-        </p>
       </Card>
 
-      <Card
-        Icon={PenLine}
-        title="Writing style"
-        hint="Used whenever we write a resume or cover letter for you."
-      >
+      <Card Icon={PenLine} title="Writing">
         <Segmented<Prefs["tone"]>
           legend="Tone"
           name="tone"
@@ -238,18 +215,13 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
         />
         <p
           key={doc.doc.tone}
-          className="rounded-lg bg-callout p-3 text-muted-foreground [animation:fade_0.25s_backwards]"
+          className="rounded-lg bg-callout px-3 py-2.5 text-muted-foreground [animation:fade_0.25s_backwards]"
         >
-          <span className="font-medium text-foreground">Sounds like: </span>
           {TONES[doc.doc.tone].example}
         </p>
-
         <div className="grid gap-1.5">
           <label htmlFor="rules" className="font-medium">
-            Your own rules{" "}
-            <span className="font-normal text-muted-foreground">
-              (optional)
-            </span>
+            Rules
           </label>
           <textarea
             id="rules"
@@ -258,8 +230,8 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
             onChange={(e) =>
               doc.edit("rules", (d) => (d.rules = e.target.value))
             }
-            placeholder='For example: "Never mention my first internship."'
-            className="field h-auto min-h-24 resize-none py-2 leading-relaxed [field-sizing:content]"
+            placeholder="Never mention my first internship."
+            className="field h-auto min-h-20 resize-none py-2 leading-relaxed [field-sizing:content]"
           />
           <div className="flex flex-wrap items-center gap-1.5">
             {RULE_IDEAS.filter((idea) => !rules.includes(idea)).map((idea) => (
@@ -281,9 +253,6 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
               {rules.length}/{RULES_MAX}
             </span>
           </div>
-          <p className="text-xs text-muted-foreground">
-            We follow these unless they would mean saying something untrue.
-          </p>
         </div>
       </Card>
 
@@ -293,26 +262,30 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
             {(user.name || user.email).charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">
-              {user.name || "Your account"}
-            </p>
-            <p className="truncate text-muted-foreground">{user.email}</p>
+            <p className="truncate font-medium">{user.name || user.email}</p>
+            {user.name && (
+              <p className="truncate text-muted-foreground">{user.email}</p>
+            )}
           </div>
           <Button variant="outline" onClick={signOut}>
             <LogOut /> Sign out
           </Button>
         </div>
-      </Card>
-
-      <Card
-        Icon={Sparkles}
-        title="AI use today"
-        hint="Writing a resume or letter, and reading an uploaded resume, each use one. Editing and downloading never do."
-      >
-        <div className="flex items-center gap-3">
+        <div
+          className="grid gap-1.5"
+          title="Writing a resume or letter, and reading a PDF, use one each"
+        >
+          <div className="flex items-center justify-between text-muted-foreground">
+            <span>AI today</span>
+            <span className="tabular-nums">
+              {credits.used} / {credits.limit} · resets in{" "}
+              {credits.resetsInHours}h
+            </span>
+          </div>
           <div
-            className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
+            className="h-1.5 overflow-hidden rounded-full bg-muted"
             role="progressbar"
+            aria-label="AI use today"
             aria-valuenow={credits.used}
             aria-valuemin={0}
             aria-valuemax={credits.limit}
@@ -327,26 +300,18 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
               }}
             />
           </div>
-          <span className="text-muted-foreground tabular-nums">
-            {credits.used} of {credits.limit}
-          </span>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Resets at midnight UTC, in about {credits.resetsInHours}{" "}
-          {credits.resetsInHours === 1 ? "hour" : "hours"}.
-        </p>
       </Card>
 
       <Card Icon={Keyboard} title="Shortcuts">
-        <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+        <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
           {(
             [
-              ["Jump to a page or resume", <Kbd key="a">⌘ K</Kbd>],
-              ["Undo", <Kbd key="b">⌘ Z</Kbd>],
-              ["Redo", <Kbd key="c">⇧ ⌘ Z</Kbd>],
-              ["New bullet, split at the cursor", <Kbd key="d">Enter</Kbd>],
-              ["Join with the bullet above", <Kbd key="e">Backspace</Kbd>],
-              ["Move between lines", <Kbd key="f">↑ ↓</Kbd>],
+              ["Search", `${mod} K`],
+              ["Undo", `${mod} Z`],
+              ["Redo", `⇧ ${mod} Z`],
+              ["Move bullet", "Alt ↑ ↓"],
+              ["Browser menu", "Shift + right-click"],
             ] as const
           ).map(([label, keys]) => (
             <div
@@ -354,57 +319,35 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
               className="flex items-center justify-between gap-3"
             >
               <dt className="text-muted-foreground">{label}</dt>
-              <dd>{keys}</dd>
+              <dd>
+                <Kbd>{keys}</Kbd>
+              </dd>
             </div>
           ))}
         </dl>
-        <p className="text-xs text-muted-foreground">
-          On Windows and Linux, use Ctrl instead of ⌘.
-        </p>
       </Card>
 
-      <Card
-        Icon={Database}
-        title="Your data"
-        hint={`${resumes} ${resumes === 1 ? "resume" : "resumes"} and your profile. We keep nothing else: uploaded PDFs are never stored.`}
-      >
-        <div>
+      <Card Icon={Database} title="Data">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={download}>
-            <Download /> Download my data
+            <Download /> Download
           </Button>
-        </div>
-      </Card>
-
-      <Card
-        Icon={ShieldAlert}
-        tone="danger"
-        title="Delete account"
-        hint="Permanently deletes your profile, every resume and your sign-in. This cannot be undone."
-      >
-        {!confirming ? (
-          <div>
+          {!confirming && (
             <Button variant="destructive" onClick={() => setConfirming(true)}>
-              <Trash2 /> Delete my account…
+              <Trash2 /> Delete account
             </Button>
-          </div>
-        ) : (
+          )}
+        </div>
+        {confirming && (
           <div className="grid gap-3 [animation:rise_0.25s_backwards]">
             <p>
-              You are about to delete {resumes}{" "}
-              {resumes === 1 ? "resume" : "resumes"} and your profile.{" "}
-              <button
-                type="button"
-                onClick={download}
-                className="font-medium underline underline-offset-2"
-              >
-                Download a copy first
-              </button>
-              .
+              Deletes {resumes} {resumes === 1 ? "resume" : "resumes"} and your
+              profile for good.
             </p>
             <label className="grid gap-1.5">
-              <span className="font-medium">
+              <span className="text-muted-foreground">
                 Type{" "}
-                <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
+                <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
                   {user.email}
                 </span>{" "}
                 to confirm
@@ -415,7 +358,7 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
                 autoComplete="off"
                 spellCheck={false}
                 className="field"
-                aria-label="Type your email to confirm"
+                aria-label="Your email"
               />
             </label>
             <div className="flex gap-2">
@@ -443,19 +386,6 @@ export default function SettingsPage({ prefs, user, resumes, credits }: Props) {
           </div>
         )}
       </Card>
-
-      <p className="pb-4 text-center text-xs text-muted-foreground">
-        Job listings come from{" "}
-        <a
-          href="https://tallo.nandan.fyi"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline underline-offset-2"
-        >
-          Tallo
-        </a>
-        .
-      </p>
     </div>
   );
 }

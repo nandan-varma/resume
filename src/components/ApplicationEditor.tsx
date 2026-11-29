@@ -71,7 +71,7 @@ export default function ApplicationEditor({
 
   useEffect(() => {
     if (isNew) {
-      toast.success("Your resume is ready. Click any line to edit it.");
+      toast.success("Resume ready");
       try {
         const notes: string[] = JSON.parse(
           sessionStorage.getItem("tailorNotes") ?? "[]",
@@ -114,15 +114,13 @@ export default function ApplicationEditor({
     const before = estimateLines(app.doc.resume, paper);
     const tight = trimToFit(app.doc.resume, paper, pages);
     if (estimateLines(tight, paper) >= before) {
-      toast.info(
-        "Nothing more can be trimmed automatically. Remove a line or two yourself.",
-      );
+      toast.info("Nothing left to trim. Remove a line yourself.");
       return;
     }
     app.edit(`tighten:${Date.now()}`, (d) => {
       d.resume = tight;
     });
-    toast.success("Trimmed the weakest content to fit. Undo brings it back.");
+    toast.success("Trimmed", { description: "Undo brings it back." });
   };
 
   const { basics } = app.doc.resume;
@@ -146,13 +144,8 @@ export default function ApplicationEditor({
           disabled={tab === "letter" && app.doc.coverLetter.trim() === ""}
           onClick={() => window.print()}
         >
-          <Printer /> Download {tab === "letter" ? "cover letter" : "resume"} as
-          PDF
+          <Printer /> Download PDF
         </Button>
-        <p className="-mt-0.5 text-xs text-muted-foreground">
-          In the window that opens, choose “Save as PDF”. Links and email are
-          clickable.
-        </p>
         {applyUrl && (
           <a
             href={applyUrl}
@@ -160,7 +153,7 @@ export default function ApplicationEditor({
             rel="noopener noreferrer"
             className="press inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent"
           >
-            <ExternalLink className="size-4" /> Apply on company site
+            <ExternalLink className="size-4" /> Apply
           </a>
         )}
         <StatusSelect id={id} status={status} variant="field" />
@@ -216,6 +209,11 @@ export default function ApplicationEditor({
           <SaveBadge status={app.status} error={app.error} retry={app.retry} />
           {tab === "resume" && spare !== null && (
             <span
+              title={
+                over
+                  ? undefined
+                  : `${spare} ${spare === 1 ? "line" : "lines"} spare`
+              }
               className={cn(
                 "ml-auto inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors duration-300",
                 over
@@ -230,26 +228,18 @@ export default function ApplicationEditor({
                 <Check className="size-3.5" strokeWidth={3} />
               )}
               {over
-                ? `${-spare} ${-spare === 1 ? "line" : "lines"} over ${pages === 2 ? "two pages" : "one page"}`
-                : spare === 0
-                  ? "Fills the page"
-                  : `${pages === 2 ? "Two pages" : "One page"} · ${spare} ${spare === 1 ? "line" : "lines"} spare`}
+                ? `${-spare} ${-spare === 1 ? "line" : "lines"} over`
+                : pages === 2
+                  ? "2 pages"
+                  : "1 page"}
             </span>
           )}
-        </div>
-
-        {tab === "resume" && over && (
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--callout-yellow)] p-3 text-[var(--tag-yellow-fg)] [animation:rise_0.3s_backwards] print:hidden">
-            <p>
-              This runs past {pages === 2 ? "two pages" : "one page"}. Trim a
-              line or two, or tighten it: we drop the weakest content and you
-              can undo it.
-            </p>
-            <Button variant="outline" onClick={tighten}>
-              <Scissors /> Tighten it for me
+          {tab === "resume" && over && (
+            <Button size="sm" variant="outline" onClick={tighten}>
+              <Scissors /> Tighten
             </Button>
-          </div>
-        )}
+          )}
+        </div>
 
         <div
           key={tab}
@@ -269,14 +259,9 @@ export default function ApplicationEditor({
               onFit={setSpare}
             />
           ) : app.doc.coverLetter.trim() === "" ? (
-            <div className="mx-auto grid max-w-md justify-items-center gap-3 rounded-xl border bg-card px-6 py-12 text-center">
-              <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                <Mail className="size-5" />
-              </span>
-              <h2 className="text-lg font-semibold">No cover letter yet</h2>
-              <p className="text-muted-foreground">
-                We write it from your resume and the posting, and check that
-                every fact in it is yours.
+            <div className="mx-auto grid max-w-md justify-items-center gap-4 rounded-xl border bg-card px-6 py-14 text-center">
+              <p className="font-display text-2xl font-semibold">
+                No cover letter
               </p>
               <CoverLetterWriter
                 id={id}
@@ -326,44 +311,27 @@ export default function ApplicationEditor({
       {/* What changed and why it fits */}
       <div className="grid content-start gap-4 lg:col-start-2 lg:row-start-2 print:hidden">
         <details open={isNew} className="group rounded-xl border bg-card p-4">
-          <summary className="flex cursor-pointer items-center gap-2 font-semibold select-none">
-            <Sparkles className="size-4 text-primary" /> What we changed for
-            this job
+          <summary className="flex cursor-pointer items-center gap-2 font-display text-lg font-semibold select-none">
+            <Sparkles className="size-4 text-primary" /> Changes
           </summary>
           <ul className="mt-3 grid gap-1.5 text-muted-foreground">
+            <li>{changes.summary ? "Summary rewritten" : "Summary kept"}</li>
             <li>
-              {changes.summary
-                ? "Rewrote your summary for this role."
-                : "Kept your summary."}
+              {changes.rewordedJobs + changes.rewordedProjects > 0
+                ? `${changes.rewordedJobs} ${changes.rewordedJobs === 1 ? "job" : "jobs"} and ${changes.rewordedProjects} ${changes.rewordedProjects === 1 ? "project" : "projects"} reworded`
+                : "Bullets kept as written"}
             </li>
-            {changes.rewordedJobs + changes.rewordedProjects > 0 ? (
-              <li>
-                Reworded {changes.rewordedJobs}{" "}
-                {changes.rewordedJobs === 1 ? "job" : "jobs"} and{" "}
-                {changes.rewordedProjects}{" "}
-                {changes.rewordedProjects === 1 ? "project" : "projects"}. They
-                have a blue dot.
-              </li>
-            ) : (
-              <li>Kept every bullet as you wrote it.</li>
-            )}
             {changes.projectsTotal > changes.projects.length && (
-              <li>
-                Picked the {changes.projects.length} best of your{" "}
-                {changes.projectsTotal} projects: {changes.projects.join(", ")}.
+              <li title={changes.projects.join(", ")}>
+                {changes.projects.length} of {changes.projectsTotal} projects
               </li>
             )}
             {changes.skillGroupsTotal > changes.skillGroups && (
               <li>
-                Showing the {changes.skillGroups} most relevant of{" "}
-                {changes.skillGroupsTotal} skill groups.
+                {changes.skillGroups} of {changes.skillGroupsTotal} skill groups
               </li>
             )}
           </ul>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Point at a marked job and press the ↺ button to go back to your own
-            wording. Your profile is never changed.
-          </p>
         </details>
         {aside}
       </div>

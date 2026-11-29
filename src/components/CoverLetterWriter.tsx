@@ -37,7 +37,7 @@ export default function CoverLetterWriter({ id, hasLetter, onLetter }: Props) {
       toast.error(
         e instanceof Error && e.message
           ? e.message
-          : "Something went wrong. Please try again.",
+          : "Something went wrong. Try again.",
       );
       setPhase("idle");
       busy.current = false;
@@ -47,12 +47,12 @@ export default function CoverLetterWriter({ id, hasLetter, onLetter }: Props) {
   if (phase === "asking") {
     return (
       <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-callout p-2 pl-3 [animation:pop_0.2s_backwards]">
-        <span>Replace this letter with a new one?</span>
+        <span>Replace letter?</span>
         <Button size="sm" onClick={run}>
-          Yes, write a new one
+          Replace
         </Button>
         <Button size="sm" variant="ghost" onClick={() => setPhase("idle")}>
-          Keep mine
+          Keep
         </Button>
       </div>
     );
@@ -62,17 +62,16 @@ export default function CoverLetterWriter({ id, hasLetter, onLetter }: Props) {
     <>
       {hasLetter ? (
         <Button variant="ghost" size="sm" onClick={() => setPhase("asking")}>
-          <PenLine /> Write it again
+          <PenLine /> Rewrite
         </Button>
       ) : (
         <Button size="lg" onClick={run}>
-          <Mail /> Write the cover letter
+          <Mail /> Write letter
         </Button>
       )}
       {(phase === "working" || phase === "done") && (
         <WorkOverlay
           title="Writing your cover letter"
-          hint="Every fact in it is checked against your resume."
           steps={LETTER_STEPS}
           done={phase === "done"}
           onDone={() => {

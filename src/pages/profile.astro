@@ -19,6 +19,6 @@ const resume = Resume.parse(profile?.resume ?? emptyResume());
 const prefs = Prefs.parse(profile?.prefs ?? defaultPrefs());
 ---
 <Layout title="Profile">
-  <PageHeader title="Your profile" description="This is your master resume. Everything we write comes from it, and we never make facts up." />
+  <PageHeader title="Profile" />
   <ProfileEditor client:load resume={resume} prefs={prefs} welcome={!hasContent(resume)} />
 </Layout>
