@@ -15,19 +15,18 @@ import {
 } from "lucide-react";
 import {
   type ReactNode,
-  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { cn } from "@/lib/cn";
+import { type MenuItem, provideMenuItems } from "@/lib/context-menu";
 import type { Pages, Paper } from "@/lib/layout";
 import { hrefFor } from "@/lib/links";
 import { Resume } from "@/lib/resume";
 import { isReworded, originalProject, originalWork } from "@/lib/resume-diff";
 import { caretOffset, Editable, setCaret } from "./Editable";
-import ResumeMenu, { type MenuItem } from "./ResumeMenu";
 
 export type Edit = (key: string, change: (draft: Resume) => void) => void;
 
@@ -307,27 +306,18 @@ export default function ResumeSheet({
     );
   };
 
-  const [menu, setMenu] = useState<{
-    x: number;
-    y: number;
-    label: string;
-    items: MenuItem[];
-  } | null>(null);
-  const closeMenu = useCallback(() => setMenu(null), []);
-
   /**
-   * Right-click on the empty page around a bullet or an entry opens a small
-   * menu. On the words themselves the browser's own menu stays (spelling, copy).
+   * Right-click on a bullet or an entry adds that item's own actions to the
+   * app-wide menu (which adds Cut, Copy, Paste and the rest where they apply).
    */
   const onContext = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
-    if (target.closest(".rs-ed, button, a, .rs-np")) {
+    if (target.closest("button, .rs-np")) {
       return;
     }
     const bullet = target.closest<HTMLElement>("[data-bullet]");
     const entry = target.closest<HTMLElement>("[data-entry]");
     const icon = (I: typeof ArrowUp) => <I aria-hidden="true" />;
-    let label = "";
     const items: MenuItem[] = [];
     if (bullet?.dataset.bullet) {
       const ref = bullet.dataset.bullet;
@@ -335,22 +325,21 @@ export default function ResumeSheet({
       const i = Number(a);
       const j = Number(b);
       const count = resume[kind as Kind][i]?.highlights.length ?? 0;
-      label = "Bullet";
-      if (j > 0) {
-        items.push({
-          label: "Move up",
-          icon: icon(ArrowUp),
-          run: () => moveBullet(ref, -1),
-        });
-      }
-      if (j < count - 1) {
-        items.push({
-          label: "Move down",
-          icon: icon(ArrowDown),
-          run: () => moveBullet(ref, 1),
-        });
-      }
       items.push(
+        {
+          label: "Move bullet up",
+          icon: icon(ArrowUp),
+          shortcut: "Alt+↑",
+          disabled: j === 0,
+          run: () => moveBullet(ref, -1),
+        },
+        {
+          label: "Move bullet down",
+          icon: icon(ArrowDown),
+          shortcut: "Alt+↓",
+          disabled: j >= count - 1,
+          run: () => moveBullet(ref, 1),
+        },
         {
           label: "Add a bullet below",
           icon: icon(Plus),
@@ -369,7 +358,8 @@ export default function ResumeSheet({
             }),
         },
       );
-    } else if (entry?.dataset.entry) {
+    }
+    if (entry?.dataset.entry) {
       const [list, a] = entry.dataset.entry.split(".");
       const i = Number(a);
       const name = list as
@@ -378,34 +368,37 @@ export default function ResumeSheet({
         | "education"
         | "leadership"
         | "skills";
-      label = "Entry";
-      if (i > 0) {
-        items.push({
-          label: "Move up",
+      const label = {
+        work: "job",
+        projects: "project",
+        education: "school",
+        leadership: "role",
+        skills: "group",
+      }[name];
+      if (items.length > 0) {
+        items.push("separator");
+      }
+      items.push(
+        {
+          label: `Move ${label} up`,
           icon: icon(ArrowUp),
+          disabled: i === 0,
           run: () => edit(stamp("move"), (r) => move(r[name], i, -1)),
-        });
-      }
-      if (i < resume[name].length - 1) {
-        items.push({
-          label: "Move down",
+        },
+        {
+          label: `Move ${label} down`,
           icon: icon(ArrowDown),
+          disabled: i >= resume[name].length - 1,
           run: () => edit(stamp("move"), (r) => move(r[name], i, 1)),
-        });
-      }
+        },
+      );
       if (name === "work" || name === "projects") {
-        items.push({
-          label: "Add a bullet",
-          icon: icon(Plus),
-          run: addBullet(name, i),
-        });
-        const job = resume[name][i];
         const original =
           master &&
           (name === "work"
             ? originalWork(master, resume.work[i])
             : originalProject(master, resume.projects[i]));
-        if (isReworded(original, job)) {
+        if (isReworded(original, resume[name][i])) {
           items.push({
             label: "Use my original wording",
             icon: icon(RotateCcw),
@@ -417,17 +410,13 @@ export default function ResumeSheet({
         }
       }
       items.push({
-        label: "Remove",
+        label: `Remove ${label}`,
         icon: icon(Trash2),
         danger: true,
         run: () => edit(stamp("remove"), (r) => r[name].splice(i, 1)),
       });
     }
-    if (items.length === 0) {
-      return;
-    }
-    e.preventDefault();
-    setMenu({ x: e.clientX, y: e.clientY, label, items });
+    provideMenuItems(e.nativeEvent, items);
   };
 
   // Arrow keys move between lines when the cursor is at the very start or end of one.
@@ -1238,8 +1227,6 @@ export default function ResumeSheet({
             ))}
           </Section>
         )}
-
-        {menu && <ResumeMenu {...menu} onClose={closeMenu} />}
 
         {missing.length > 0 && (
           <div className="rs-sections rs-np">

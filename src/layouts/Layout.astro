@@ -3,6 +3,7 @@ import "@/styles/global.css";
 import { ClientRouter } from "astro:transitions";
 import { FileText, Search, Settings, UserRound } from "lucide-react";
 import CommandPalette from "@/components/CommandPalette";
+import ContextMenu from "@/components/ContextMenu";
 import SignOutButton from "@/components/SignOutButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Toaster } from "@/components/Toaster";
@@ -142,6 +143,7 @@ const isActive = (href: string) =>
 
     <div id="nav-progress" aria-hidden="true" class="print:hidden"></div>
     <Toaster client:load />
+    <ContextMenu client:load signedIn={Boolean(user)} />
     <CommandPalette client:idle signedIn={Boolean(user)} />
     <script>
       // A thin bar shows that a page is on its way. It waits a beat, so quick pages never flash it.

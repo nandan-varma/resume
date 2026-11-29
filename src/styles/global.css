@@ -593,7 +593,6 @@ html.is-loading #nav-progress {
 }
 .rs-ed:hover {
   background: rgba(23, 105, 74, 0.08);
-  box-shadow: 0 0 0 1px rgba(23, 105, 74, 0.18);
 }
 .rs-ed:focus,
 .rs-ed:focus-visible {
@@ -1035,11 +1034,18 @@ html.is-loading #nav-progress {
   }
 }
 
-/* The right-click menu for a bullet or an entry. */
+@media print {
+  .resume-sheet .rs-ico {
+    color: #333;
+  }
+}
+
+/* The app-wide right-click menu. */
 .rs-menu {
   position: fixed;
   z-index: 70;
-  min-width: 13rem;
+  min-width: 14rem;
+  max-width: 20rem;
   padding: 4px;
   border-radius: 10px;
   background: var(--popover);
@@ -1047,6 +1053,7 @@ html.is-loading #nav-progress {
   box-shadow: var(--shadow-pop);
   animation: pop 0.12s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   transform-origin: top left;
+  user-select: none;
 }
 .rs-menu-item {
   display: flex;
@@ -1064,26 +1071,45 @@ html.is-loading #nav-progress {
 .rs-menu-item svg {
   width: 15px;
   height: 15px;
+  flex: none;
   color: var(--muted-foreground);
 }
-.rs-menu-item:hover,
+.rs-menu-item:hover:not(:disabled),
 .rs-menu-item:focus-visible {
   background: var(--accent);
   outline: none;
+}
+.rs-menu-item:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .rs-menu-danger,
 .rs-menu-danger svg {
   color: var(--destructive);
 }
-.rs-menu-danger:hover,
+.rs-menu-danger:hover:not(:disabled),
 .rs-menu-danger:focus-visible {
   background: color-mix(in srgb, var(--destructive) 12%, transparent);
+}
+.rs-menu-kbd {
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 0.75rem;
+}
+.rs-menu-sep {
+  margin: 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.rs-menu-foot {
+  margin: 2px 0 0;
+  border-top: 1px solid var(--border);
+  padding: 6px 10px 4px;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
 }
 @media print {
   .rs-menu {
     display: none !important;
-  }
-  .resume-sheet .rs-ico {
-    color: #333;
   }
 }
