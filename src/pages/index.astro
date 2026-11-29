@@ -237,6 +237,19 @@ const steps = [
 </Layout>
 
 <script>
+  // "/" jumps to the search box, like most web apps.
+  document.addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (t.closest("input, textarea, select, [contenteditable]")) return;
+    const box = document.querySelector<HTMLInputElement>("form#search input[name=title]");
+    if (box) {
+      e.preventDefault();
+      box.focus();
+      box.select();
+    }
+  });
+
   // The filters panel closes when you click away or press Escape.
   document.addEventListener("click", (e) => {
     const box = document.getElementById("filters") as HTMLDetailsElement | null;

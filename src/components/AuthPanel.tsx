@@ -54,29 +54,33 @@ export default function AuthPanel({ next, github, password }: Props) {
         </Button>
       )}
       {password && (
-        <form onSubmit={withPassword} className="mt-2 grid gap-3 border-t pt-4">
-          <p className="text-xs text-muted-foreground">Dev sign-in</p>
-          <input
-            name="email"
-            type="email"
-            required
-            placeholder="you@example.com"
-            aria-label="Email"
-            className="field"
-          />
-          <input
-            name="password"
-            type="password"
-            required
-            minLength={8}
-            placeholder="Password"
-            aria-label="Password"
-            className="field"
-          />
-          <Button type="submit" variant="outline" disabled={busy}>
-            Continue
-          </Button>
-        </form>
+        <details className="group mt-1" open={!github}>
+          <summary className="cursor-pointer list-none text-center text-xs text-muted-foreground select-none [&::-webkit-details-marker]:hidden">
+            Dev sign-in
+          </summary>
+          <form onSubmit={withPassword} className="mt-3 grid gap-3">
+            <input
+              name="email"
+              type="email"
+              required
+              placeholder="you@example.com"
+              aria-label="Email"
+              className="field"
+            />
+            <input
+              name="password"
+              type="password"
+              required
+              minLength={8}
+              placeholder="Password"
+              aria-label="Password"
+              className="field"
+            />
+            <Button type="submit" variant="outline" disabled={busy}>
+              Continue
+            </Button>
+          </form>
+        </details>
       )}
       {!(github || password) && (
         <p className="text-sm text-muted-foreground">Sign-in is not set up.</p>

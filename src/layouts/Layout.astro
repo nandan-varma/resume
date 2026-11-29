@@ -12,11 +12,18 @@ import UserMenu from "@/components/UserMenu";
 import { buttonVariants } from "@/components/ui/variants";
 import { cn } from "@/lib/cn";
 
-type Props = { title?: string; description?: string; width?: "wide" | "text" };
+type Props = {
+  title?: string;
+  description?: string;
+  width?: "wide" | "text";
+  /** Just the logo: for the sign-in page, where the app's places are not yet yours to visit. */
+  bare?: boolean;
+};
 const {
   title,
   description = "Find a job. Get a resume and cover letter written for it.",
   width = "wide",
+  bare = false,
 } = Astro.props;
 
 const { user } = Astro.locals;
@@ -73,7 +80,7 @@ const isActive = (href: string) =>
         <a href="/" class="flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.015em]">
           <img src="/brand/icon.svg" alt="" class="size-6 rounded-[6px]" />JobMatch
         </a>
-        <nav aria-label="Main" class="hidden h-full items-stretch gap-1 md:flex">
+        {!bare && <nav aria-label="Main" class="hidden h-full items-stretch gap-1 md:flex">
           {links.map(({ href, label }) => (
             <a
               href={href}
@@ -81,17 +88,19 @@ const isActive = (href: string) =>
               class="relative flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity aria-[current=page]:after:opacity-100"
             >{label}</a>
           ))}
-        </nav>
+        </nav>}
         <div class="ml-auto flex items-center gap-2">
-          <button
+          {!bare && <button
             type="button"
             id="palette-open"
             class="press hidden h-9 w-60 items-center gap-2 rounded-full border bg-card px-3.5 text-muted-foreground transition-colors hover:bg-accent md:flex"
             aria-label="Search pages and resumes"
           >
             <Search className="size-4" /> <span class="flex-1 text-left">Search</span> <kbd class="rounded border px-1.5 text-xs">⌘K</kbd>
-          </button>
-          {user ? (
+          </button>}
+          {bare ? (
+            <ThemeToggle client:load />
+          ) : user ? (
             <UserMenu client:load name={user.name ?? ""} email={user.email} current={path.startsWith("/settings")} />
           ) : (
             <>
@@ -113,7 +122,7 @@ const isActive = (href: string) =>
       <div class="page-in"><slot /></div>
     </main>
 
-    <nav aria-label="Main" class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden">
+    {!bare && <nav aria-label="Main" class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden">
       {links.map(({ href, label, Icon }) => (
         <a
           href={href}
@@ -124,7 +133,7 @@ const isActive = (href: string) =>
           )}
         ><Icon className="size-5" strokeWidth={isActive(href) ? 2.25 : 1.75} />{label}</a>
       ))}
-    </nav>
+    </nav>}
 
     <div id="nav-progress" aria-hidden="true" class="print:hidden"></div>
     <Toaster client:load transition:persist="toaster" />

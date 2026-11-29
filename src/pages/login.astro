@@ -12,9 +12,12 @@ if (Astro.locals.user) {
   return Astro.redirect(next);
 }
 ---
-<Layout title="Sign in" width="text">
-  <div class="mx-auto mt-6 max-w-sm sm:mt-16">
-    <h1 class="page-title mb-6 text-[1.75rem]">Sign in</h1>
+<Layout title="Sign in" width="text" bare>
+  <div class="mx-auto mt-8 grid max-w-sm gap-7 sm:mt-20">
+    <div class="grid justify-items-center gap-4 text-center">
+      <img src="/brand/icon.svg" alt="" class="size-14 rounded-2xl shadow-[var(--shadow-pop)]" />
+      <h1 class="font-display text-[1.75rem] font-semibold tracking-[-0.02em]">Sign in to JobMatch</h1>
+    </div>
     <AuthPanel client:load next={next} {...enabledProviders} />
   </div>
 </Layout>

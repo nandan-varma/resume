@@ -37,7 +37,7 @@ export default function Segmented<T extends string>({
           className={cn(
             "cursor-pointer rounded-md px-2 py-1.5 text-center text-sm font-medium transition-all duration-200 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-primary/30",
             value === o.value
-              ? "bg-card shadow-sm"
+              ? "bg-background text-foreground shadow-sm ring-1 ring-primary/40"
               : "text-muted-foreground hover:text-foreground",
           )}
         >

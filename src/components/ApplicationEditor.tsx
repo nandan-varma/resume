@@ -328,7 +328,7 @@ export default function ApplicationEditor({
 
       {/* What changed and why it fits */}
       <div className="grid content-start gap-4 lg:col-start-2 lg:row-start-2 print:hidden">
-        <details open={isNew} className="group rounded-xl border bg-card p-4">
+        <details open className="group rounded-xl border bg-card p-4">
           <summary className="flex cursor-pointer items-center gap-2 font-display text-lg font-semibold select-none">
             <Sparkles className="size-4 text-primary" /> Changes
           </summary>

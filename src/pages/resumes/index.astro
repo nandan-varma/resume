@@ -1,6 +1,6 @@
 ---
 import { desc, eq } from "drizzle-orm";
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import StatusSelect from "@/components/StatusSelect";
 import CompanyAvatar from "@/components/ui/CompanyAvatar.astro";
 import PageHeader from "@/components/ui/PageHeader.astro";
@@ -87,6 +87,13 @@ const tabs = [
             </div>
           </li>
         ))}
+        {!filter && (
+          <li>
+            <a href="/" class="press flex h-full min-h-[8.5rem] flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-input text-muted-foreground transition-colors hover:border-primary/50 hover:bg-accent/50 hover:text-foreground">
+              <Plus className="size-5" /> Find a job
+            </a>
+          </li>
+        )}
       </ul>
     </>
   )}
