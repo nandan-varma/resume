@@ -47,6 +47,8 @@ pnpm deploy              # build + wrangler deploy
 
 ## Conventions and gotchas
 
+- The app shell (toaster, right-click menu, search palette) is mounted once in `Layout.astro` with `transition:persist`, and Sonner's stylesheet is imported there: page transitions discard styles added at runtime, which is what once left toasts unstyled on the left. Anything that must look the same on every page belongs in the layout, not in a page.
+
 - Copy is short on purpose: page titles carry the page (no subtitles), buttons are one or two words, labels live in placeholders, and explanations are tooltips or gone. Keep new text to that standard.
 
 - Bindings come from `import { env } from "cloudflare:workers"`. Secrets live in `.dev.vars` locally and `wrangler secret` in production.

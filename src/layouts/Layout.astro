@@ -1,5 +1,7 @@
 ---
 import "@/styles/global.css";
+// Sonner adds its own styles at runtime, which page transitions throw away; bundle them instead.
+import "sonner/dist/styles.css";
 import { ClientRouter } from "astro:transitions";
 import { FileText, Search, Settings, UserRound } from "lucide-react";
 import CommandPalette from "@/components/CommandPalette";
@@ -141,9 +143,9 @@ const isActive = (href: string) =>
     </nav>
 
     <div id="nav-progress" aria-hidden="true" class="print:hidden"></div>
-    <Toaster client:load />
-    <ContextMenu client:load signedIn={Boolean(user)} />
-    <CommandPalette client:idle signedIn={Boolean(user)} />
+    <Toaster client:load transition:persist="toaster" />
+    <ContextMenu client:load transition:persist="context-menu" signedIn={Boolean(user)} />
+    <CommandPalette client:idle transition:persist="palette" signedIn={Boolean(user)} />
     <script>
       // A thin bar shows that a page is on its way. It waits a beat, so quick pages never flash it.
       let barTimer: number | undefined;
