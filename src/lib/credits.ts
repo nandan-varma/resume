@@ -7,6 +7,9 @@ const DAILY_AI_LIMIT = 25;
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+const daysAgo = (n: number) =>
+  new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+
 const hoursUntilReset = () => {
   const now = new Date();
   const next = Date.UTC(
@@ -28,6 +31,8 @@ const spend = async (userId: string) => {
       setWhere: lt(schema.aiUsage.count, DAILY_AI_LIMIT),
     })
     .returning({ count: schema.aiUsage.count });
+  // Old days are never read again, so each spend also clears the ones a week behind.
+  await db.delete(schema.aiUsage).where(lt(schema.aiUsage.day, daysAgo(7)));
   if (rows.length === 0) {
     const hours = hoursUntilReset();
     throw new ActionError({

@@ -1,13 +1,21 @@
 import {
+  ArrowDown,
+  ArrowUp,
   ChevronDown,
   ChevronUp,
+  Globe,
+  Mail,
+  MapPin,
+  Phone,
   Plus,
   RotateCcw,
+  Trash2,
   Wrench,
   X,
 } from "lucide-react";
 import {
   type ReactNode,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -19,6 +27,7 @@ import { hrefFor } from "@/lib/links";
 import { Resume } from "@/lib/resume";
 import { isReworded, originalProject, originalWork } from "@/lib/resume-diff";
 import { caretOffset, Editable, setCaret } from "./Editable";
+import ResumeMenu, { type MenuItem } from "./ResumeMenu";
 
 export type Edit = (key: string, change: (draft: Resume) => void) => void;
 
@@ -50,6 +59,58 @@ const OPTIONAL =
 
 const stamp = (what: string) => `${what}:${Date.now()}`;
 
+const GithubGlyph = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    focusable="false"
+    className="rs-ico"
+  >
+    <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" />
+  </svg>
+);
+const LinkedinGlyph = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    focusable="false"
+    className="rs-ico"
+  >
+    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0z" />
+  </svg>
+);
+
+/**
+ * A small drawn icon before a contact detail. It adds no text, so software
+ * reading the PDF sees exactly the same words; the icon only helps the eye.
+ */
+const iconFor = (kind: "email" | "phone" | "place" | "link", url = "") => {
+  if (kind === "link") {
+    if (/github\.com/i.test(url)) {
+      return <GithubGlyph />;
+    }
+    if (/linkedin\.com/i.test(url)) {
+      return <LinkedinGlyph />;
+    }
+    return <Globe className="rs-ico" aria-hidden="true" />;
+  }
+  const Icon = { email: Mail, phone: Phone, place: MapPin }[kind];
+  return <Icon className="rs-ico" aria-hidden="true" />;
+};
+
+/** The icon and the field as one unit, with the icon only once there is text. */
+const withIcon = (icon: ReactNode, value: string, node: ReactNode) =>
+  value.trim() === "" ? (
+    node
+  ) : (
+    <span className="rs-ci">
+      {icon}
+      {node}
+    </span>
+  );
+
 const move = (items: unknown[], from: number, by: number) => {
   const to = from + by;
   if (to >= 0 && to < items.length) {
@@ -63,22 +124,26 @@ function Join({
 }: {
   parts: { value: string; node: ReactNode; sep?: string }[];
 }) {
+  // A separator belongs to the piece before it, so a wrapped line never starts with one.
   let seen = false;
+  const needed = parts.map((p) => {
+    const need = seen && p.value.trim() !== "";
+    seen ||= p.value.trim() !== "";
+    return need;
+  });
   return (
     <>
       {parts.map((p, i) => {
-        const showSep = i > 0 && p.sep;
-        const needed = seen && p.value.trim() !== "";
-        seen ||= p.value.trim() !== "";
+        const next = parts[i + 1];
         return (
           // biome-ignore lint/suspicious/noArrayIndexKey: parts are a fixed list
           <span key={i}>
-            {showSep && (
-              <span className={cn("rs-sep", !needed && "rs-ghost")}>
-                {p.sep}
+            {p.node}
+            {next?.sep && (
+              <span className={cn("rs-sep", !needed[i + 1] && "rs-ghost")}>
+                {next.sep}
               </span>
             )}
-            {p.node}
           </span>
         );
       })}
@@ -108,14 +173,19 @@ function Tools({
   extraLabel,
   onDelete,
 }: ToolProps) {
-  const btn = (label: string, run: (() => void) | undefined, icon: ReactNode) =>
+  const btn = (
+    label: string,
+    run: (() => void) | undefined,
+    icon: ReactNode,
+    danger = false,
+  ) =>
     run && (
       <button
         type="button"
         aria-label={label}
         title={label}
         onClick={run}
-        className="rs-tool"
+        className={cn("rs-tool", danger && "rs-tool-danger")}
       >
         {icon}
       </button>
@@ -127,7 +197,7 @@ function Tools({
       {btn(addLabel ?? "Add", onAdd, <Plus />)}
       {btn("Use my original wording", onRestore, <RotateCcw />)}
       {btn(extraLabel ?? "More", onExtra, <Wrench />)}
-      {btn("Remove", onDelete, <X />)}
+      {btn("Remove", onDelete, <X />, true)}
     </div>
   );
 }
@@ -223,8 +293,160 @@ export default function ResumeSheet({
     edit(stamp(what), change);
   };
 
+  type Kind = "work" | "projects";
+  const moveBullet = (ref: string, by: number) => {
+    const [kind, a, b] = ref.split(".");
+    const i = Number(a);
+    const j = Number(b);
+    const list = resume[kind as Kind][i]?.highlights;
+    if (!list || j + by < 0 || j + by >= list.length) {
+      return;
+    }
+    add("move", `${kind}.${i}.h.${j + by}`, (r) =>
+      move(r[kind as Kind][i].highlights, j, by),
+    );
+  };
+
+  const [menu, setMenu] = useState<{
+    x: number;
+    y: number;
+    label: string;
+    items: MenuItem[];
+  } | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+
+  /**
+   * Right-click on the empty page around a bullet or an entry opens a small
+   * menu. On the words themselves the browser's own menu stays (spelling, copy).
+   */
+  const onContext = (e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    if (target.closest(".rs-ed, button, a, .rs-np")) {
+      return;
+    }
+    const bullet = target.closest<HTMLElement>("[data-bullet]");
+    const entry = target.closest<HTMLElement>("[data-entry]");
+    const icon = (I: typeof ArrowUp) => <I aria-hidden="true" />;
+    let label = "";
+    const items: MenuItem[] = [];
+    if (bullet?.dataset.bullet) {
+      const ref = bullet.dataset.bullet;
+      const [kind, a, b] = ref.split(".");
+      const i = Number(a);
+      const j = Number(b);
+      const count = resume[kind as Kind][i]?.highlights.length ?? 0;
+      label = "Bullet";
+      if (j > 0) {
+        items.push({
+          label: "Move up",
+          icon: icon(ArrowUp),
+          run: () => moveBullet(ref, -1),
+        });
+      }
+      if (j < count - 1) {
+        items.push({
+          label: "Move down",
+          icon: icon(ArrowDown),
+          run: () => moveBullet(ref, 1),
+        });
+      }
+      items.push(
+        {
+          label: "Add a bullet below",
+          icon: icon(Plus),
+          run: () =>
+            add("bullet", `${kind}.${i}.h.${j + 1}`, (r) => {
+              r[kind as Kind][i].highlights.splice(j + 1, 0, "");
+            }),
+        },
+        {
+          label: "Remove bullet",
+          icon: icon(Trash2),
+          danger: true,
+          run: () =>
+            edit(stamp("bullet-remove"), (r) => {
+              r[kind as Kind][i].highlights.splice(j, 1);
+            }),
+        },
+      );
+    } else if (entry?.dataset.entry) {
+      const [list, a] = entry.dataset.entry.split(".");
+      const i = Number(a);
+      const name = list as
+        | "work"
+        | "projects"
+        | "education"
+        | "leadership"
+        | "skills";
+      label = "Entry";
+      if (i > 0) {
+        items.push({
+          label: "Move up",
+          icon: icon(ArrowUp),
+          run: () => edit(stamp("move"), (r) => move(r[name], i, -1)),
+        });
+      }
+      if (i < resume[name].length - 1) {
+        items.push({
+          label: "Move down",
+          icon: icon(ArrowDown),
+          run: () => edit(stamp("move"), (r) => move(r[name], i, 1)),
+        });
+      }
+      if (name === "work" || name === "projects") {
+        items.push({
+          label: "Add a bullet",
+          icon: icon(Plus),
+          run: addBullet(name, i),
+        });
+        const job = resume[name][i];
+        const original =
+          master &&
+          (name === "work"
+            ? originalWork(master, resume.work[i])
+            : originalProject(master, resume.projects[i]));
+        if (isReworded(original, job)) {
+          items.push({
+            label: "Use my original wording",
+            icon: icon(RotateCcw),
+            run: () =>
+              edit(stamp("restore"), (r) => {
+                r[name][i].highlights = [...(original?.highlights ?? [])];
+              }),
+          });
+        }
+      }
+      items.push({
+        label: "Remove",
+        icon: icon(Trash2),
+        danger: true,
+        run: () => edit(stamp("remove"), (r) => r[name].splice(i, 1)),
+      });
+    }
+    if (items.length === 0) {
+      return;
+    }
+    e.preventDefault();
+    setMenu({ x: e.clientX, y: e.clientY, label, items });
+  };
+
   // Arrow keys move between lines when the cursor is at the very start or end of one.
   const onArrow = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    // Alt with up or down moves the bullet you are in.
+    if (
+      e.altKey &&
+      !(e.shiftKey || e.metaKey || e.ctrlKey) &&
+      (e.key === "ArrowUp" || e.key === "ArrowDown")
+    ) {
+      const ref = (e.target as HTMLElement).closest<HTMLElement>(
+        "[data-bullet]",
+      )?.dataset.bullet;
+      if (ref) {
+        e.preventDefault();
+        moveBullet(ref, e.key === "ArrowUp" ? -1 : 1);
+        return;
+      }
+    }
     const el = (e.target as HTMLElement).closest<HTMLElement>(".rs-ed");
     if (
       !el ||
@@ -295,7 +517,7 @@ export default function ResumeSheet({
     <ul>
       {lines.map((line, j) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: bullets have no id; the editor syncs text by position
-        <li key={j}>
+        <li key={j} data-bullet={`${kind}.${i}.${j}`}>
           <Editable
             fk={`${kind}.${i}.h.${j}`}
             label="Describe what you achieved"
@@ -339,6 +561,19 @@ export default function ResumeSheet({
               );
             }}
           />
+          <button
+            type="button"
+            aria-label="Remove this bullet"
+            title="Remove this bullet"
+            className="rs-x rs-bx rs-np"
+            onClick={() =>
+              edit(stamp("bullet-remove"), (r) => {
+                r[kind][i].highlights.splice(j, 1);
+              })
+            }
+          >
+            <X />
+          </button>
         </li>
       ))}
     </ul>
@@ -424,6 +659,7 @@ export default function ResumeSheet({
         ref={root}
         id="resume-content"
         onKeyDown={onArrow}
+        onContextMenu={onContext}
         role="presentation"
       >
         <header className="rs-head">
@@ -492,35 +728,47 @@ export default function ResumeSheet({
               parts={[
                 {
                   value: basics.email,
-                  node: field(
-                    "basics.email",
+                  node: withIcon(
+                    iconFor("email"),
                     basics.email,
-                    (r, v) => (r.basics.email = v),
-                    "Email",
-                    undefined,
-                    true,
+                    field(
+                      "basics.email",
+                      basics.email,
+                      (r, v) => (r.basics.email = v),
+                      "Email",
+                      undefined,
+                      true,
+                    ),
                   ),
                 },
                 {
                   value: basics.phone,
                   sep: " · ",
-                  node: field(
-                    "basics.phone",
+                  node: withIcon(
+                    iconFor("phone"),
                     basics.phone,
-                    (r, v) => (r.basics.phone = v),
-                    "Phone",
-                    undefined,
-                    true,
+                    field(
+                      "basics.phone",
+                      basics.phone,
+                      (r, v) => (r.basics.phone = v),
+                      "Phone",
+                      undefined,
+                      true,
+                    ),
                   ),
                 },
                 {
                   value: basics.location,
                   sep: " · ",
-                  node: field(
-                    "basics.location",
+                  node: withIcon(
+                    iconFor("place"),
                     basics.location,
-                    (r, v) => (r.basics.location = v),
-                    "City, State",
+                    field(
+                      "basics.location",
+                      basics.location,
+                      (r, v) => (r.basics.location = v),
+                      "City, State",
+                    ),
                   ),
                 },
                 ...basics.links.map((l, i) => ({
@@ -528,6 +776,7 @@ export default function ResumeSheet({
                   sep: " · ",
                   node: (
                     <span className="rs-link">
+                      {l.url.trim() !== "" && iconFor("link", l.url)}
                       {field(
                         `basics.links.${i}`,
                         l.url,
@@ -585,8 +834,12 @@ export default function ResumeSheet({
               const original = master && originalWork(master, job);
               const changed = isReworded(original, job);
               return (
-                // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id
-                <article key={i} data-changed={changed || undefined}>
+                <article
+                  // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id
+                  key={i}
+                  data-entry={`work.${i}`}
+                  data-changed={changed || undefined}
+                >
                   {itemTools("work", i, {
                     onAdd: addBullet("work", i),
                     addLabel: "Add a bullet",
@@ -660,7 +913,7 @@ export default function ResumeSheet({
                           },
                           {
                             value: job.end,
-                            sep: " – ",
+                            sep: " - ",
                             node: field(
                               `work.${i}.end`,
                               job.end,
@@ -693,8 +946,12 @@ export default function ResumeSheet({
               const original = master && originalProject(master, p);
               const changed = isReworded(original, p);
               return (
-                // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id
-                <article key={i} data-changed={changed || undefined}>
+                <article
+                  // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id
+                  key={i}
+                  data-entry={`projects.${i}`}
+                  data-changed={changed || undefined}
+                >
                   {itemTools("projects", i, {
                     onAdd: addBullet("projects", i),
                     addLabel: "Add a bullet",
@@ -820,7 +1077,7 @@ export default function ResumeSheet({
             <dl className="skills">
               {skills.map((s, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id
-                <div key={i} className="skill-row">
+                <div key={i} className="skill-row" data-entry={`skills.${i}`}>
                   <dt>
                     {field(
                       `skills.${i}.group`,
@@ -855,8 +1112,12 @@ export default function ResumeSheet({
             }
           >
             {leadership.map((l, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id
-              <div key={i} className="lead rs-item">
+              <div
+                // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id
+                key={i}
+                className="lead rs-item"
+                data-entry={`leadership.${i}`}
+              >
                 {itemTools("leadership", i)}
                 <Join
                   parts={[
@@ -926,7 +1187,7 @@ export default function ResumeSheet({
           >
             {education.map((e, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id
-              <article key={i}>
+              <article key={i} data-entry={`education.${i}`}>
                 {itemTools("education", i)}
                 <div className="row">
                   <p>
@@ -977,6 +1238,8 @@ export default function ResumeSheet({
             ))}
           </Section>
         )}
+
+        {menu && <ResumeMenu {...menu} onClose={closeMenu} />}
 
         {missing.length > 0 && (
           <div className="rs-sections rs-np">

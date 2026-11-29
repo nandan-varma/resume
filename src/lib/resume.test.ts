@@ -42,6 +42,24 @@ describe("Resume", () => {
 });
 
 describe("tidy", () => {
+  it("writes date ranges with a plain hyphen", () => {
+    const r = Resume.parse({
+      work: [
+        {
+          company: "A",
+          position: "B",
+          start: "2021",
+          end: "Present",
+          highlights: [],
+        },
+      ],
+      leadership: [{ role: "R", org: "O", dates: "2021 \u2013 2024" }],
+    });
+    r.work[0].start = "Jan 2021 \u2014";
+    expect(tidy(r).work[0].start).toBe("Jan 2021 -");
+    expect(tidy(r).leadership[0].dates).toBe("2021 - 2024");
+  });
+
   it("drops blank bullets, blank rows and blank links", () => {
     const messy = Resume.parse({
       basics: {

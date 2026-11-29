@@ -188,6 +188,10 @@ export const completeness = (r: Resume) => {
 
 const squash = cleanLine;
 
+/** Date fields use a plain hyphen, which every applicant-tracking system reads the same way. */
+const DATE_FIELDS = new Set(["start", "end", "year", "dates"]);
+const hyphenate = (text: string) => text.replace(/[\u2013\u2014]/g, "-");
+
 const blank = (values: string[]) => values.every((v) => v === "");
 
 /**
@@ -201,7 +205,9 @@ export const tidy = (r: Resume): Resume => {
       Object.entries(item).map(([k, v]) => [
         k,
         typeof v === "string"
-          ? squash(v)
+          ? DATE_FIELDS.has(k)
+            ? hyphenate(squash(v))
+            : squash(v)
           : Array.isArray(v)
             ? v
                 .map((x) => (typeof x === "string" ? squash(x) : x))

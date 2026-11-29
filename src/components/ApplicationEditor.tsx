@@ -15,9 +15,11 @@ import { cn } from "@/lib/cn";
 import { estimateLines, type Pages, type Paper, trimToFit } from "@/lib/layout";
 import type { Resume } from "@/lib/resume";
 import { summarizeChanges } from "@/lib/resume-diff";
+import type { Status } from "@/lib/status";
 import CoverLetterWriter from "./CoverLetterWriter";
 import { SaveBadge, UndoRedo } from "./EditorBar";
 import ResumeSheet, { type Edit } from "./ResumeSheet";
+import StatusSelect from "./StatusSelect";
 import { Button } from "./ui/button";
 import { useDoc } from "./useDoc";
 
@@ -26,7 +28,7 @@ type Props = {
   role: string;
   company: string;
   applyUrl: string;
-  applied: boolean;
+  status: Status;
   resume: Resume;
   coverLetter: string;
   /** The profile this was written from, so changes can be shown and undone. */
@@ -46,7 +48,7 @@ export default function ApplicationEditor({
   id,
   company,
   applyUrl,
-  applied: initialApplied,
+  status,
   resume,
   coverLetter,
   master,
@@ -61,7 +63,6 @@ export default function ApplicationEditor({
   });
   const [tab, setTab] = useState<Tab>("resume");
   const [spare, setSpare] = useState<number | null>(null);
-  const [applied, setApplied] = useState(initialApplied);
 
   const editResume: Edit = (key, change) =>
     app.edit(key, (d) => change(d.resume));
@@ -124,16 +125,6 @@ export default function ApplicationEditor({
     toast.success("Trimmed the weakest content to fit. Undo brings it back.");
   };
 
-  const toggleApplied = async () => {
-    const next = !applied;
-    setApplied(next);
-    const { error } = await actions.setApplied({ id, applied: next });
-    if (error) {
-      setApplied(!next);
-      toast.error(error.message);
-    }
-  };
-
   const { basics } = app.doc.resume;
   const contact = [
     basics.email,
@@ -172,19 +163,7 @@ export default function ApplicationEditor({
             <ExternalLink className="size-4" /> Apply on company site
           </a>
         )}
-        <Button
-          variant={applied ? "secondary" : "outline"}
-          onClick={toggleApplied}
-          aria-pressed={applied}
-        >
-          <Check
-            className={cn(
-              "transition-all duration-300",
-              applied ? "scale-110 text-[var(--tag-green-fg)]" : "opacity-40",
-            )}
-          />
-          {applied ? "Applied" : "Mark as applied"}
-        </Button>
+        <StatusSelect id={id} status={status} variant="field" />
       </div>
 
       {/* The document */}

@@ -89,14 +89,6 @@ export function Editable({
   // Rendered once so the server HTML has the text; React never touches it again.
   const [first] = useState(value);
 
-  // Older browsers do not know "plaintext-only"; plain "true" plus the paste handler below is the fallback.
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (el && el.contentEditable !== "plaintext-only") {
-      el.contentEditable = "true";
-    }
-  }, []);
-
   useLayoutEffect(() => {
     const el = ref.current;
     if (el && !composing.current && (el.textContent ?? "") !== value) {
@@ -108,23 +100,7 @@ export function Editable({
   }, [value]);
 
   const insert = (text: string) => {
-    if (document.execCommand("insertText", false, text)) {
-      return;
-    }
-    // execCommand is gone in some browsers: do it by hand.
-    const selection = getSelection();
-    if (!selection || selection.rangeCount === 0) {
-      return;
-    }
-    const range = selection.getRangeAt(0);
-    range.deleteContents();
-    const node = document.createTextNode(text);
-    range.insertNode(node);
-    range.setStartAfter(node);
-    range.collapse(true);
-    selection.removeAllRanges();
-    selection.addRange(range);
-    ref.current?.dispatchEvent(new Event("input", { bubbles: true }));
+    document.execCommand("insertText", false, text);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {

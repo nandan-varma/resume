@@ -19,6 +19,7 @@ import {
   Resume,
   tidy,
 } from "@/lib/resume";
+import { STATUSES } from "@/lib/status";
 import { fingerprint } from "@/lib/suggestions";
 import { getJob, TalloError } from "@/lib/tallo";
 
@@ -198,7 +199,8 @@ export const server = {
           role: a.role,
           company: a.company,
           applyUrl: a.applyUrl,
-          applied: a.applied,
+          status: a.status,
+          statusChangedAt: a.statusAt.toISOString(),
           createdAt: a.createdAt.toISOString(),
           match: a.match,
           resume: Resume.parse(a.resume),
@@ -297,6 +299,7 @@ export const server = {
           id: crypto.randomUUID(),
           userId: user.id,
           talloId,
+          statusAt: new Date(),
           ...fields,
         })
         .onConflictDoUpdate({
@@ -374,13 +377,14 @@ export const server = {
     },
   }),
 
-  setApplied: defineAction({
-    input: z.object({ id: z.string(), applied: z.boolean() }),
-    handler: async ({ id, applied }, { locals }) => {
+  /** Move an application to another stage, remembering when. */
+  setStatus: defineAction({
+    input: z.object({ id: z.string(), status: z.enum(STATUSES) }),
+    handler: async ({ id, status }, { locals }) => {
       const user = requireUser(locals);
       await db
         .update(schema.application)
-        .set({ applied })
+        .set({ status, statusAt: new Date() })
         .where(ownedApplication(user.id, id));
     },
   }),

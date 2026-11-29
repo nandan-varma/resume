@@ -301,7 +301,7 @@ export default function ProfileEditor({ resume, prefs, welcome }: Props) {
             retry={master.retry}
           />
           <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">
-            Click any text to edit it
+            Click any text to edit it. Right-click beside a bullet for more.
           </span>
         </div>
         <ResumeSheet

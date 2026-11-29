@@ -60,7 +60,8 @@ describe("page fit", () => {
   });
 
   it("matches the real renderer on a calibration resume", () => {
-    // Measured in Chrome at 10pt Arial: 36.76 lines of content on both A4 and Letter.
+    // Measured in Chrome at 10pt Arial, with the contact icons: 37.67 lines of content on both A4 and Letter
+    // (the long contact line wraps to two lines).
     const sample = Resume.parse({
       basics: {
         name: "N",
@@ -129,11 +130,11 @@ describe("page fit", () => {
     });
     const estimate = estimateLines(sample, "letter");
     // Never below the real height (it must not say "fits" when it does not), and close to it.
-    expect(estimate).toBeGreaterThanOrEqual(36.76);
-    expect(estimate).toBeLessThanOrEqual(37.9);
+    expect(estimate).toBeGreaterThanOrEqual(37.67);
+    expect(estimate).toBeLessThanOrEqual(38.8);
     const a4 = estimateLines(sample, "a4");
-    expect(a4).toBeGreaterThanOrEqual(36.76);
-    expect(a4).toBeLessThanOrEqual(37.9);
+    expect(a4).toBeGreaterThanOrEqual(37.67);
+    expect(a4).toBeLessThanOrEqual(38.8);
   });
 
   it("leaves a resume that already fits untouched", () => {

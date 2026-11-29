@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { shortDate } from "@/lib/ago";
 import { cn } from "@/lib/cn";
 import type { JobDetail as Data } from "@/lib/job-detail";
+import { STATUS, type Status } from "@/lib/status";
 import JobDetail, { JobDetailSkeleton } from "./JobDetail";
 import CompanyAvatar from "./ui/CompanyAvatar";
 
@@ -19,7 +20,13 @@ type Row = {
   locations: number;
 };
 
-type Props = { jobs: Row[]; made: string[]; next?: string; capped: boolean };
+type Props = {
+  jobs: Row[];
+  /** Jobs that already have a resume, and the stage each is at. */
+  made: Record<string, Status>;
+  next?: string;
+  capped: boolean;
+};
 
 const modeTag = {
   remote: "tag-green",
@@ -141,10 +148,17 @@ export default function ResultsBrowser({ jobs, made, next, capped }: Props) {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-start justify-between gap-2">
                     <span className="min-w-0 font-medium">{job.title}</span>
-                    {made.includes(job.id) && (
-                      <span className="tag tag-green shrink-0 gap-1">
+                    {made[job.id] && (
+                      <span
+                        className={cn(
+                          "tag shrink-0 gap-1",
+                          `tag-${made[job.id] === "ready" ? "green" : STATUS[made[job.id]].color}`,
+                        )}
+                      >
                         <Check className="size-3" strokeWidth={3} />
-                        Resume
+                        {made[job.id] === "ready"
+                          ? "Resume"
+                          : STATUS[made[job.id]].label}
                       </span>
                     )}
                   </span>

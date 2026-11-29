@@ -140,8 +140,20 @@ const isActive = (href: string) =>
       ))}
     </nav>
 
+    <div id="nav-progress" aria-hidden="true" class="print:hidden"></div>
     <Toaster client:load />
     <CommandPalette client:idle signedIn={Boolean(user)} />
+    <script>
+      // A thin bar shows that a page is on its way. It waits a beat, so quick pages never flash it.
+      let barTimer: number | undefined;
+      document.addEventListener("astro:before-preparation", () => {
+        barTimer = window.setTimeout(() => document.documentElement.classList.add("is-loading"), 150);
+      });
+      document.addEventListener("astro:after-swap", () => {
+        clearTimeout(barTimer);
+        document.documentElement.classList.remove("is-loading");
+      });
+    </script>
     <script>
       // One delegated listener survives page transitions.
       document.addEventListener("click", (e) => {

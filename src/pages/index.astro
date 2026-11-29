@@ -17,6 +17,7 @@ import Layout from "@/layouts/Layout.astro";
 import { cn } from "@/lib/cn";
 import { hasContent, Resume } from "@/lib/resume";
 import { parseSearch, SORTS, WINDOWS } from "@/lib/search";
+import type { Status } from "@/lib/status";
 import { searchJobs } from "@/lib/tallo";
 
 const params = Astro.url.searchParams;
@@ -49,8 +50,8 @@ const profile = user
   : undefined;
 const ready = profile ? hasContent(Resume.parse(profile.resume)) : false;
 
-// Jobs the user already made a resume for.
-const made: string[] = [];
+// Jobs the user already made a resume for, and where each stands.
+const made: Record<string, Status> = {};
 if (user && results?.results.length) {
   const rows = await db.query.application.findMany({
     where: and(
@@ -60,9 +61,11 @@ if (user && results?.results.length) {
         results.results.map((j) => j.id),
       ),
     ),
-    columns: { talloId: true },
+    columns: { talloId: true, status: true },
   });
-  made.push(...rows.map((r) => r.talloId));
+  for (const r of rows) {
+    made[r.talloId] = r.status;
+  }
 }
 
 const nextPage =

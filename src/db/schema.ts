@@ -8,6 +8,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import type { Match, Prefs, Resume } from "@/lib/resume";
+import { STATUSES } from "@/lib/status";
 import type { Suggestion } from "@/lib/suggestions";
 import { user } from "./auth-schema";
 
@@ -42,7 +43,12 @@ export const application = sqliteTable(
     match: text("match", { mode: "json" }).$type<Match>().notNull(),
     resume: text("resume", { mode: "json" }).$type<Resume>().notNull(),
     coverLetter: text("cover_letter").notNull(),
-    applied: integer("applied", { mode: "boolean" }).notNull().default(false),
+    /** Where the application stands, from "ready" (made, not sent) to "closed". */
+    status: text("status", { enum: STATUSES }).notNull().default("ready"),
+    /** When the status last changed. */
+    statusAt: integer("status_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`0`),
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .notNull()
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`),

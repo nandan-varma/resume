@@ -110,6 +110,8 @@ const lineBreakdown = (r: Resume, paper: Paper = DEFAULT_PAPER) => {
     ...basics.links.map((l) => l.url),
   ]
     .filter(Boolean)
+    // Each detail has a small icon before it, about as wide as "iiiiii" at 9pt.
+    .map((part) => `iiiiii${part}`)
     .join(" · ");
   // name 22pt + headline + contact + 7pt gap, in lines of 13.2pt
   const header =
@@ -129,7 +131,7 @@ const lineBreakdown = (r: Resume, paper: Paper = DEFAULT_PAPER) => {
           sum +
           titleRow(
             `${job.position}, ${job.company} · ${job.location}`,
-            `${job.start} – ${job.end}`,
+            `${job.start} - ${job.end}`,
           ) +
           GAP +
           bullets(job.highlights),

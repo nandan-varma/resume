@@ -8,7 +8,9 @@
       "!migrations",
       "!src/lib/tallo-api.d.ts",
       "!worker-configuration.d.ts",
-      "!.astro"
+      "!.astro",
+      "!.agents",
+      "!.claude"
     ]
   },
   "formatter": { "indentStyle": "space" },

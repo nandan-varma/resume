@@ -154,11 +154,14 @@ export function useDoc<T>(
     };
   }, [flush]);
 
-  // Undo and redo keys, for text edited directly on the page. (Text boxes keep their own.)
+  // Undo and redo keys, for the resume page. (Text boxes keep their own.)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (!(e.metaKey || e.ctrlKey) || !target.isContentEditable) {
+      // On the text itself, and on the page's own buttons (so undo works right after a remove).
+      const onPage =
+        target.isContentEditable || target.closest?.("#resume-sheet");
+      if (!(e.metaKey || e.ctrlKey) || !onPage) {
         return;
       }
       const key = e.key.toLowerCase();
