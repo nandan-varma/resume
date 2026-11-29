@@ -183,7 +183,10 @@ const steps = [
       )}
       {query.country.length > 0 && (
         <span class="text-xs text-muted-foreground">
-          Roles that state no country are hidden. <a href={without("country")} class="underline underline-offset-2 hover:text-foreground">Show them too</a>
+          {results?.excludedNoCountry
+            ? `${results.excludedNoCountry.toLocaleString("en-US")} roles that state no country are hidden. `
+            : "Roles that state no country are hidden. "}
+          <a href={without("country")} class="underline underline-offset-2 hover:text-foreground">Show them too</a>
         </span>
       )}
     </div>

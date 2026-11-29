@@ -215,6 +215,8 @@ export interface components {
             expandedLocations: string[];
             /** @description True when a remote alias in location was applied as a work-mode filter instead of a place. */
             remote: boolean;
+            /** @description Only with a country filter, and only when the list ends on this page: how many postings matching the rest of the search the filter left out because their source stated no country (they may be in the country; Tallo never infers it). Null when there is no country filter or more pages follow. Repeat the search without country, or with a location, to see them. */
+            excludedNoCountry: number | null;
             /** @description ISO 8601 UTC time the catalog answered. */
             asOf: string;
             /** @description One sentence on what this list is and whether there is more, written for a reader to relay. */
@@ -325,7 +327,7 @@ export interface operations {
                 company?: string[];
                 /** @description Optional. Repeat up to 8 times, 2 to 60 characters each, in the person's own words (NYC, Bay Area, Seattle, remote). The server expands reviewed aliases and returns what it matched in expandedLocations. The reviewed remote aliases (remote, anywhere, work from home, wfh, home based, distributed, telecommute) are a work-mode filter: remote postings are ORed with the place matches, not searched for as text. Repeated values are alternatives, except that they still narrow within the company and title match. */
                 location?: string[];
-                /** @description Optional. Repeat up to 8 times with two-letter ISO 3166-1 alpha-2 country codes (case-insensitive, stored uppercase: US, CA, DE). Only postings whose primary location states one of these countries are returned. Rows where the source stated no country code are excluded, so coverage is partial; the code is never inferred from location text. */
+                /** @description Optional. Repeat up to 8 times with two-letter ISO 3166-1 alpha-2 country codes (case-insensitive, stored uppercase: US, CA, DE). Only postings whose primary location states one of these countries are returned. Rows where the source stated no country code are excluded, so coverage is partial (the largest boards, such as Greenhouse, state only free-text places); the code is never inferred from location text. The response field excludedNoCountry says how many matching postings the filter left out. */
                 country?: string[];
                 /** @description Optional. Whole days from 1 to 365. Only postings whose sort date is within this many days are returned. The sort date is the source's posted date, or when Tallo first saw the posting if the source stated none: the same value sort=recent orders by. It is never inferred from text. */
                 postedWithin?: number;
