@@ -152,6 +152,7 @@ const steps = [
             </label>
             <label class="grid gap-1 text-xs font-medium text-muted-foreground">Country
               <input name="country" value={value(query.country)} placeholder="US, CA" maxlength="20" class="field" />
+              <span class="font-normal">Hides roles whose employer states no country, which is many.</span>
             </label>
             <label class="grid gap-1 text-xs font-medium text-muted-foreground">Posted
               <select name="recent" class="field">
@@ -179,6 +180,11 @@ const steps = [
       ))}
       {searchedPlaces.length > 0 && (
         <span class="text-xs text-muted-foreground">Also: {searchedPlaces.join(", ")}</span>
+      )}
+      {query.country.length > 0 && (
+        <span class="text-xs text-muted-foreground">
+          Roles that state no country are hidden. <a href={without("country")} class="underline underline-offset-2 hover:text-foreground">Show them too</a>
+        </span>
       )}
     </div>
   )}
