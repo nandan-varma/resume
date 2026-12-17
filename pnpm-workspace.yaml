@@ -1,4 +1,14 @@
+packages:
+  - .
+
 allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+
+# Remove once astro/svgo ship patched css-select/css-what majors
+overrides:
+  css-select: ">=7.0.0"
+  css-what: ">=8.1.0"
+  # Remove once drizzle-kit drops @esbuild-kit/* (pinned to esbuild 0.18)
+  "esbuild@<=0.24.2": ">=0.25.0"
