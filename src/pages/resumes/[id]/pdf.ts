@@ -54,6 +54,8 @@ export const GET: APIRoute = async ({ params, request, url, locals }) => {
       name,
       value: value.join("="),
       url: url.origin,
+      // Chrome drops a `__Secure-` cookie (better-auth's name on https) unless it is set as secure.
+      secure: url.protocol === "https:",
     }));
 
   const pdf = await env.BROWSER.quickAction("pdf", {
