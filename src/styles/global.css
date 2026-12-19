@@ -961,6 +961,8 @@ html.is-loading #nav-progress {
   body {
     background: #fff !important;
     color-scheme: light;
+    /* A screen-height minimum is its own page in print: an extra, empty one. */
+    min-height: 0 !important;
   }
   .rs-np,
   .rs-ghost {
@@ -1003,6 +1005,8 @@ html.is-loading #nav-progress {
     /* The same text width as on screen, but never cut off: extra lines flow to a second page. */
     width: calc(var(--paper-w) - 1.1in) !important;
     height: auto !important;
+    /* Set just before printing when the content would otherwise run onto an extra page. */
+    zoom: var(--print-zoom, 1);
     min-height: 0 !important;
     padding: 0 !important;
     overflow: visible !important;

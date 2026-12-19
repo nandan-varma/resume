@@ -185,6 +185,24 @@ export const overflow = (
   pages: Pages = 1,
 ) => Math.ceil(estimateLines(r, paper) - pageLines(paper, pages));
 
+/** Room kept free when printing, so rounding in the browser never pushes the last line onto a new page. */
+const PRINT_SAFETY_PX = 6;
+/** The most a printed resume is shrunk to stay on its page(s); past this it is too small to read comfortably. */
+export const MIN_PRINT_ZOOM = 0.85;
+
+/**
+ * How much to shrink the printed resume so it cannot spill onto an extra page:
+ * 1 when the content (in CSS pixels) already fits the room on its page(s),
+ * otherwise just enough to fit, never below MIN_PRINT_ZOOM.
+ */
+export const printZoom = (usedPx: number, roomPx: number) => {
+  const room = roomPx - PRINT_SAFETY_PX;
+  if (!(usedPx > 0) || !(room > 0) || usedPx <= room) {
+    return 1;
+  }
+  return Math.max(MIN_PRINT_ZOOM, Math.floor((room / usedPx) * 1000) / 1000);
+};
+
 /** Each step makes one small cut and reports whether it changed anything. */
 type Cut = (r: Resume) => boolean;
 

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   type ReactNode,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -23,7 +24,7 @@ import {
 } from "react";
 import { cn } from "@/lib/cn";
 import { type MenuItem, provideMenuItems } from "@/lib/context-menu";
-import type { Pages, Paper } from "@/lib/layout";
+import { type Pages, type Paper, printZoom } from "@/lib/layout";
 import { hrefFor } from "@/lib/links";
 import { Resume } from "@/lib/resume";
 import { isReworded, originalProject, originalWork } from "@/lib/resume-diff";
@@ -1364,13 +1365,12 @@ function Frame({
     height: fit.height * scale,
   };
 
-  // Measure after every edit, with the editing aids hidden, as the printed page would be.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure whenever the resume changes
-  useLayoutEffect(() => {
+  /** Room on the page(s) and the height the content takes, with the editing aids hidden, as the printed page would be. */
+  const measure = useCallback(() => {
     const paper = sheet.current;
     const content = paper?.querySelector<HTMLElement>("#resume-content");
-    if (!(paper && content && onFit)) {
-      return;
+    if (!(paper && content)) {
+      return null;
     }
     paper.classList.add("rs-measure");
     const style = getComputedStyle(paper);
@@ -1384,8 +1384,37 @@ function Frame({
       (pages - 1) * 3 * line;
     const used = content.offsetHeight;
     paper.classList.remove("rs-measure");
-    onFit(Math.floor((room - used) / line));
-  }, [resume, onFit, pages]);
+    return { room, used, line };
+  }, [pages]);
+
+  // Measure after every edit.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure whenever the resume changes
+  useLayoutEffect(() => {
+    const m = onFit && measure();
+    if (m) {
+      onFit(Math.floor((m.room - m.used) / m.line));
+    }
+  }, [resume, onFit, measure]);
+
+  // The PDF must never spill onto an extra page: just before printing, shrink the sheet as
+  // little as it takes to fit (usually not at all), and put it back afterwards.
+  useEffect(() => {
+    if (mode !== "page") {
+      return;
+    }
+    const before = () => {
+      const m = measure();
+      const zoom = m ? printZoom(m.used, m.room) : 1;
+      sheet.current?.style.setProperty("--print-zoom", String(zoom));
+    };
+    const after = () => sheet.current?.style.removeProperty("--print-zoom");
+    addEventListener("beforeprint", before);
+    addEventListener("afterprint", after);
+    return () => {
+      removeEventListener("beforeprint", before);
+      removeEventListener("afterprint", after);
+    };
+  }, [mode, measure]);
 
   return (
     <div

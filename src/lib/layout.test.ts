@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { estimateLines, overflow, pageLines, trimToFit } from "./layout";
+import {
+  estimateLines,
+  MIN_PRINT_ZOOM,
+  overflow,
+  pageLines,
+  printZoom,
+  trimToFit,
+} from "./layout";
 import { Resume } from "./resume";
 
 const bullet =
@@ -135,6 +142,24 @@ describe("page fit", () => {
     const a4 = estimateLines(sample, "a4");
     expect(a4).toBeGreaterThanOrEqual(37.67);
     expect(a4).toBeLessThanOrEqual(38.8);
+  });
+
+  it("shrinks a printed page only when it would spill, and never below the floor", () => {
+    // Fits with room to spare: printed as is.
+    expect(printZoom(900, 1041)).toBe(1);
+    // A few pixels over (browser rounding): shrunk just enough to fit with a little room.
+    const tight = printZoom(1041, 1041);
+    expect(tight).toBeLessThan(1);
+    expect(1041 * tight).toBeLessThanOrEqual(1041 - 6);
+    // Two lines over on A4: about 3% smaller, still one page.
+    const over = printZoom(1041 + 35, 1041);
+    expect(over).toBeGreaterThan(0.96);
+    expect((1041 + 35) * over).toBeLessThanOrEqual(1041 - 6);
+    // Far too long: kept readable, and the editor already says it is over.
+    expect(printZoom(2000, 1041)).toBe(MIN_PRINT_ZOOM);
+    // Nothing measured: leave it alone.
+    expect(printZoom(0, 1041)).toBe(1);
+    expect(printZoom(Number.NaN, 1041)).toBe(1);
   });
 
   it("leaves a resume that already fits untouched", () => {
