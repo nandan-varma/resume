@@ -41,10 +41,11 @@ export function useDoc<T>(
 
   /** Saves pending edits, after any save already running. Resolves once everything so far is saved, with the error message if a save failed. */
   const flush = useCallback(async (): Promise<string | null> => {
-    clearTimeout(timer.current);
     while (inflight.current) {
       await inflight.current;
     }
+    // After the wait, so a retry scheduled by the save we waited on is cleared too.
+    clearTimeout(timer.current);
     if (!dirty.current) {
       return null;
     }

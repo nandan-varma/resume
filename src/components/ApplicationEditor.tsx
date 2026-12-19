@@ -146,7 +146,12 @@ export default function ApplicationEditor({
       const res = await fetch(
         `/resumes/${id}/pdf${tab === "letter" ? "?doc=letter" : ""}`,
       );
-      if (!res.ok) {
+      // A signed-out request is redirected to the login page, which is not a PDF.
+      if (res.redirected) {
+        toast.error("Signed out. Sign in again to download.");
+        return;
+      }
+      if (!res.ok || res.headers.get("content-type") !== "application/pdf") {
         toast.error((await res.text()) || "Couldn't make the PDF. Try again.");
         return;
       }

@@ -4,6 +4,13 @@ import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { Prefs, Resume } from "@/lib/resume";
 
+/** A header value for `filename*`: RFC 5987 also needs ' ( ) * escaped, which encodeURIComponent leaves. */
+const rfc5987 = (text: string) =>
+  encodeURIComponent(text).replace(
+    /['()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+
 /**
  * The resume or cover letter as a PDF, printed by Cloudflare's headless Chrome
  * (Browser Run) from the editor page itself, on the paper from Settings.
@@ -74,7 +81,7 @@ export const GET: APIRoute = async ({ params, request, url, locals }) => {
   return new Response(pdf.body, {
     headers: {
       "content-type": "application/pdf",
-      "content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(file)}`,
+      "content-disposition": `attachment; filename*=UTF-8''${rfc5987(file)}`,
       "cache-control": "private, no-store",
     },
   });
