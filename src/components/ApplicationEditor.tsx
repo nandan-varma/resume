@@ -1,10 +1,11 @@
 import { actions } from "astro:actions";
 import {
   Check,
+  Download,
   ExternalLink,
   FileText,
+  Loader2,
   Mail,
-  Printer,
   Scissors,
   Sparkles,
   TriangleAlert,
@@ -69,6 +70,7 @@ export default function ApplicationEditor({
   });
   const [tab, setTab] = useState<Tab>(initialTab);
   const [spare, setSpare] = useState<number | null>(null);
+  const [making, setMaking] = useState(false);
 
   const editResume: Edit = (key, change) =>
     app.edit(key, (d) => change(d.resume));
@@ -132,6 +134,38 @@ export default function ApplicationEditor({
     };
   }, [app.doc.resume.basics.name, company, tab]);
 
+  // The PDF is printed on the server, so every device gets the page measured here (a phone's own print dialog picks its paper).
+  const download = async () => {
+    setMaking(true);
+    try {
+      const unsaved = await app.flush();
+      if (unsaved) {
+        toast.error(unsaved);
+        return;
+      }
+      const res = await fetch(
+        `/resumes/${id}/pdf${tab === "letter" ? "?doc=letter" : ""}`,
+      );
+      if (!res.ok) {
+        toast.error((await res.text()) || "Couldn't make the PDF. Try again.");
+        return;
+      }
+      const name = res.headers
+        .get("content-disposition")
+        ?.match(/filename\*=UTF-8''(.+)$/)?.[1];
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(await res.blob());
+      link.download = name ? decodeURIComponent(name) : "Resume.pdf";
+      link.click();
+      // Safari reads the file after click returns, so let it go a little later.
+      setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+    } catch {
+      toast.error("Couldn't make the PDF. Check your connection.");
+    } finally {
+      setMaking(false);
+    }
+  };
+
   // Trim the weakest content on the page as it is now, so your own edits stay. Undo brings it back.
   const tighten = () => {
     const before = estimateLines(app.doc.resume, paper);
@@ -164,10 +198,13 @@ export default function ApplicationEditor({
       <div className="grid content-start gap-2 lg:col-start-2 lg:row-start-1 print:hidden">
         <Button
           size="lg"
-          disabled={tab === "letter" && app.doc.coverLetter.trim() === ""}
-          onClick={() => window.print()}
+          disabled={
+            making || (tab === "letter" && app.doc.coverLetter.trim() === "")
+          }
+          onClick={download}
         >
-          <Printer /> Download PDF
+          {making ? <Loader2 className="animate-spin" /> : <Download />}{" "}
+          Download PDF
         </Button>
         {applyUrl && (
           <a
