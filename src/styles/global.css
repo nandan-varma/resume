@@ -273,6 +273,15 @@ html.is-loading #nav-progress {
     animation: none !important;
   }
 }
+/* Paper does not move: a page printed while it fades in would come out blank. */
+@media print {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 
 @layer base {
   * {

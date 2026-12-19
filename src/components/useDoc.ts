@@ -34,40 +34,43 @@ export function useDoc<T>(
   const future = useRef<T[]>([]);
   const last = useRef({ key: "", at: 0, since: 0 });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const saving = useRef(false);
+  const inflight = useRef<Promise<string | null> | null>(null);
   const dirty = useRef(false);
   const saveRef = useRef(save);
   saveRef.current = save;
 
-  const flush = useCallback(async () => {
-    clearTimeout(timer.current);
-    if (saving.current || !dirty.current) {
-      return;
+  /** Saves pending edits, after any save already running. Resolves once everything so far is saved, with the error message if a save failed. */
+  const flush = useCallback(async (): Promise<string | null> => {
+    while (inflight.current) {
+      await inflight.current;
     }
-    saving.current = true;
+    // After the wait, so a retry scheduled by the save we waited on is cleared too.
+    clearTimeout(timer.current);
+    if (!dirty.current) {
+      return null;
+    }
     dirty.current = false;
     setStatus("saving");
-    let message: string | null;
-    try {
-      message = await saveRef.current(current.current);
-    } catch {
-      message = "Couldn't save. Check your connection.";
-    }
-    saving.current = false;
+    const run = saveRef
+      .current(current.current)
+      .catch(() => "Couldn't save. Check your connection.");
+    inflight.current = run;
+    const message = await run;
+    inflight.current = null;
     if (message) {
       dirty.current = true;
       setError(message);
       setStatus("error");
       timer.current = setTimeout(flush, RETRY_DELAY);
-      return;
+      return message;
     }
     setError(null);
     if (dirty.current) {
       // More edits arrived while saving.
-      void flush();
-    } else {
-      setStatus("saved");
+      return flush();
     }
+    setStatus("saved");
+    return null;
   }, []);
 
   const commit = useCallback(
@@ -129,7 +132,7 @@ export function useDoc<T>(
     const send = () => void flush();
     const hide = () => document.visibilityState === "hidden" && send();
     const warn = (e: BeforeUnloadEvent) => {
-      if (dirty.current || saving.current) {
+      if (dirty.current || inflight.current) {
         e.preventDefault();
       }
     };
@@ -191,5 +194,6 @@ export function useDoc<T>(
     status,
     error,
     retry: flush,
+    flush,
   };
 }

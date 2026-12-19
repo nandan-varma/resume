@@ -7,6 +7,7 @@
   "assets": { "binding": "ASSETS", "directory": "./dist" },
   "routes": [{ "pattern": "job.nandan.fyi", "custom_domain": true }],
   "observability": { "enabled": true },
+  "browser": { "binding": "BROWSER" },
   "d1_databases": [
     {
       "binding": "DB",
