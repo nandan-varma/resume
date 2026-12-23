@@ -18,13 +18,32 @@ type Props = {
   width?: "wide" | "text";
   /** Just the logo: for the sign-in page, where the app's places are not yet yours to visit. */
   bare?: boolean;
+  noindex?: boolean;
 };
 const {
   title,
   description = "Find a job. Get a resume and cover letter written for it.",
   width = "wide",
   bare = false,
+  noindex = false,
 } = Astro.props;
+
+const site = Astro.site ?? Astro.url;
+const canonical = new URL(Astro.url.pathname, site).href;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "JobMatch",
+  description,
+  url: new URL("/", site).href,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  author: {
+    "@type": "Person",
+    name: "Nandan Varma",
+    url: "https://www.nandan.fyi",
+  },
+};
 
 const { user } = Astro.locals;
 const path = Astro.url.pathname;
@@ -49,13 +68,17 @@ const isActive = (href: string) =>
     <link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <link rel="manifest" href="/brand/site.webmanifest" />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="JobMatch" />
     <meta property="og:title" content={title ? `${title} · JobMatch` : "JobMatch"} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL("/brand/og-image.png", Astro.url).href} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/brand/og-image.png", site).href} />
     <meta name="twitter:card" content="summary_large_image" />
     <title>{title ? `${title} · JobMatch` : "JobMatch"}</title>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <ClientRouter />
     <script is:inline>
       // Set the theme before the page paints: the saved choice, else the system setting.
@@ -121,6 +144,10 @@ const isActive = (href: string) =>
     >
       <div class="page-in"><slot /></div>
     </main>
+
+    <footer class="mx-auto w-full max-w-[96rem] px-4 pb-24 pt-4 text-center text-xs text-muted-foreground md:pb-8 print:hidden">
+      <a href="https://www.nandan.fyi/projects/jobmatch" class="underline-offset-2 hover:text-foreground hover:underline">by Nandan Varma</a>
+    </footer>
 
     {!bare && <nav aria-label="Main" class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden">
       {links.map(({ href, label, Icon }) => (

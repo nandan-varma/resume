@@ -20,7 +20,7 @@ if (trouble) {
   Astro.response.status = 404;
 }
 ---
-<Layout title={data?.job.title ?? (trouble ? "Job unavailable" : "Not found")}>
+<Layout title={data?.job.title ?? (trouble ? "Job unavailable" : "Not found")} noindex>
   {trouble ? (
     <div class="max-w-xl">
       <h1 class="page-title">Couldn't load this job</h1>

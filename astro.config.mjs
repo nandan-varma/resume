@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://job.nandan.fyi",
   output: "server",
   // Pages load as you point at a link, so moving around feels instant.
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },

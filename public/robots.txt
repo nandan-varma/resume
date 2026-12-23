@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /jobs/
+Disallow: /api/
+Disallow: /profile
+Disallow: /resumes
+Disallow: /settings
+Disallow: /login
+
+Sitemap: https://job.nandan.fyi/sitemap.xml

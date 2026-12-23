@@ -16,7 +16,7 @@ const [{ value: resumes }] = await db
   .from(schema.application)
   .where(eq(schema.application.userId, userId));
 ---
-<Layout title="Settings" width="text">
+<Layout title="Settings" width="text" noindex>
   <SettingsPage
     client:load
     prefs={Prefs.parse(profile?.prefs ?? {})}

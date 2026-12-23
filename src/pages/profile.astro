@@ -18,7 +18,7 @@ const profile = await db.query.profile.findFirst({
 const resume = Resume.parse(profile?.resume ?? emptyResume());
 const prefs = Prefs.parse(profile?.prefs ?? defaultPrefs());
 ---
-<Layout title="Profile">
+<Layout title="Profile" noindex>
   <PageHeader title="Profile" />
   <ProfileEditor client:load resume={resume} prefs={prefs} welcome={!hasContent(resume)} />
 </Layout>

@@ -38,7 +38,7 @@ const level: Record<string, { color: TagColor; label: string }> = {
   stretch: { color: "yellow", label: "A stretch" },
 };
 ---
-<Layout title={`${row.role} at ${row.company}`}>
+<Layout title={`${row.role} at ${row.company}`} noindex>
   <div class="mb-5 flex items-center gap-3 print:hidden">
     <a href="/resumes" aria-label="Back to resumes" title="Resumes" class="press -ml-2 flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"><ArrowLeft className="size-5" /></a>
     <CompanyAvatar name={row.company} />
